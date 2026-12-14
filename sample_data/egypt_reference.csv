@@ -1,0 +1,377 @@
+﻿trade_name,trade_name_ar,active_ingredient,strength,dosage_form,company
+Qumox,كوموكس,paracetamol,500 mg,tablet,SYNTHETIC
+Zedex,زيديكس,paracetamol,500 mg,tablet,SYNTHETIC
+Gamox,جاموكس,paracetamol,500 mg,tablet,SYNTHETIC
+Taril,تاريل,paracetamol,500 mg,tablet,SYNTHETIC
+Sumox,سوموكس,paracetamol,500 mg,tablet,SYNTHETIC
+Garil,جاريل,paracetamol,120 mg/5ml,syrup,SYNTHETIC
+Milyn,ميلين,paracetamol,120 mg/5ml,syrup,SYNTHETIC
+Ticora,تيكورا,paracetamol,120 mg/5ml,syrup,SYNTHETIC
+Tamedix,تاميديكس,paracetamol,120 mg/5ml,syrup,SYNTHETIC
+Palyn,بالين,paracetamol,120 mg/5ml,syrup,SYNTHETIC
+Jotor,جوتور,ibuprofen,400 mg,tablet,SYNTHETIC
+Hamax,هاماكس,ibuprofen,400 mg,tablet,SYNTHETIC
+Hamedix,هاميديكس,ibuprofen,400 mg,tablet,SYNTHETIC
+Vator,فاتور,ibuprofen,400 mg,tablet,SYNTHETIC
+Vacil,فاسيل,ibuprofen,400 mg,tablet,SYNTHETIC
+Lynex,لينكس,ibuprofen,100 mg/5ml,syrup,SYNTHETIC
+Mazol,مازول,ibuprofen,100 mg/5ml,syrup,SYNTHETIC
+Kevita,كيفيتا,ibuprofen,100 mg/5ml,syrup,SYNTHETIC
+Dolorin,دولورين,ibuprofen,100 mg/5ml,syrup,SYNTHETIC
+Tacora,تاكورا,ibuprofen,100 mg/5ml,syrup,SYNTHETIC
+Ramedix,راميديكس,amoxicillin,500 mg,capsule,SYNTHETIC
+Xopharm,زوفارم,amoxicillin,500 mg,capsule,SYNTHETIC
+Jovir,جوفير,amoxicillin,500 mg,capsule,SYNTHETIC
+Mitran,ميترين,amoxicillin,500 mg,capsule,SYNTHETIC
+Lolyn,لولين,amoxicillin,500 mg,capsule,SYNTHETIC
+Tacil,تاسيل,amoxicillin,250 mg/5ml,syrup,SYNTHETIC
+Vacora,فاكورا,amoxicillin,250 mg/5ml,syrup,SYNTHETIC
+Domox,دوموكس,amoxicillin,250 mg/5ml,syrup,SYNTHETIC
+Manex,مانكس,amoxicillin,250 mg/5ml,syrup,SYNTHETIC
+Pamedix,باميديكس,amoxicillin,250 mg/5ml,syrup,SYNTHETIC
+Jolorin,جولورين,amoxicillin+clavulanate,625 mg,tablet,SYNTHETIC
+Qumedix,كوميديكس,amoxicillin+clavulanate,625 mg,tablet,SYNTHETIC
+Ketor,كيتور,amoxicillin+clavulanate,625 mg,tablet,SYNTHETIC
+Ramox,راموكس,amoxicillin+clavulanate,625 mg,tablet,SYNTHETIC
+Nizol,نيزول,amoxicillin+clavulanate,625 mg,tablet,SYNTHETIC
+Qulorin,كولورين,amoxicillin+clavulanate,1 g,tablet,SYNTHETIC
+Varil,فاريل,amoxicillin+clavulanate,1 g,tablet,SYNTHETIC
+Matran,ماترين,amoxicillin+clavulanate,1 g,tablet,SYNTHETIC
+Titor,تيتور,amoxicillin+clavulanate,1 g,tablet,SYNTHETIC
+Doril,دوريل,amoxicillin+clavulanate,1 g,tablet,SYNTHETIC
+Malyn,مالين,azithromycin,500 mg,tablet,SYNTHETIC
+Tamox,تاموكس,azithromycin,500 mg,tablet,SYNTHETIC
+Mitor,ميتور,azithromycin,500 mg,tablet,SYNTHETIC
+Jocora,جوكورا,azithromycin,500 mg,tablet,SYNTHETIC
+Kecil,كيسيل,azithromycin,500 mg,tablet,SYNTHETIC
+Tatran,تاترين,azithromycin,200 mg/5ml,syrup,SYNTHETIC
+Fivita,فيفيتا,azithromycin,200 mg/5ml,syrup,SYNTHETIC
+Valyn,فالين,azithromycin,200 mg/5ml,syrup,SYNTHETIC
+Kelyn,كيلين,azithromycin,200 mg/5ml,syrup,SYNTHETIC
+Lovita,لوفيتا,azithromycin,200 mg/5ml,syrup,SYNTHETIC
+Macora,ماكورا,cefuroxime,500 mg,tablet,SYNTHETIC
+Palorin,بالورين,cefuroxime,500 mg,tablet,SYNTHETIC
+Remax,ريماكس,cefuroxime,500 mg,tablet,SYNTHETIC
+Xotran,زوترين,cefuroxime,500 mg,tablet,SYNTHETIC
+Jomedix,جوميديكس,cefuroxime,500 mg,tablet,SYNTHETIC
+Nivir,نيفير,cefuroxime,250 mg/5ml,syrup,SYNTHETIC
+Ganex,جانكس,cefuroxime,250 mg/5ml,syrup,SYNTHETIC
+Qutran,كوترين,cefuroxime,250 mg/5ml,syrup,SYNTHETIC
+Razol,رازول,cefuroxime,250 mg/5ml,syrup,SYNTHETIC
+Mamox,ماموكس,cefuroxime,250 mg/5ml,syrup,SYNTHETIC
+Pamax,باماكس,ciprofloxacin,500 mg,tablet,SYNTHETIC
+Pavita,بافيتا,ciprofloxacin,500 mg,tablet,SYNTHETIC
+Bemax,بيماكس,ciprofloxacin,500 mg,tablet,SYNTHETIC
+Salyn,سالين,ciprofloxacin,500 mg,tablet,SYNTHETIC
+Fimax,فيماكس,ciprofloxacin,500 mg,tablet,SYNTHETIC
+Rezol,ريزول,metformin,500 mg,tablet,SYNTHETIC
+Lypharm,ليفارم,metformin,500 mg,tablet,SYNTHETIC
+Lycora,ليكورا,metformin,500 mg,tablet,SYNTHETIC
+Vavita,فافيتا,metformin,500 mg,tablet,SYNTHETIC
+Satran,ساترين,metformin,500 mg,tablet,SYNTHETIC
+Radex,راديكس,metformin,850 mg,tablet,SYNTHETIC
+Hatran,هاترين,metformin,850 mg,tablet,SYNTHETIC
+Qupharm,كوفارم,metformin,850 mg,tablet,SYNTHETIC
+Hadex,هاديكس,metformin,850 mg,tablet,SYNTHETIC
+Gatran,جاترين,metformin,850 mg,tablet,SYNTHETIC
+Lyvita,ليفيتا,metformin,1000 mg,tablet,SYNTHETIC
+Savir,سافير,metformin,1000 mg,tablet,SYNTHETIC
+Zelorin,زيلورين,metformin,1000 mg,tablet,SYNTHETIC
+Mapharm,مافارم,metformin,1000 mg,tablet,SYNTHETIC
+Sutran,سوترين,metformin,1000 mg,tablet,SYNTHETIC
+Domax,دوماكس,glimepiride,2 mg,tablet,SYNTHETIC
+Nuvita,نوفيتا,glimepiride,2 mg,tablet,SYNTHETIC
+Quvir,كوفير,glimepiride,2 mg,tablet,SYNTHETIC
+Mivita,ميفيتا,glimepiride,2 mg,tablet,SYNTHETIC
+Repharm,ريفارم,glimepiride,2 mg,tablet,SYNTHETIC
+Nuvir,نوفير,glimepiride,4 mg,tablet,SYNTHETIC
+Lylorin,ليلورين,glimepiride,4 mg,tablet,SYNTHETIC
+Minex,مينكس,glimepiride,4 mg,tablet,SYNTHETIC
+Zetran,زيترين,glimepiride,4 mg,tablet,SYNTHETIC
+Kepharm,كيفارم,glimepiride,4 mg,tablet,SYNTHETIC
+Nilyn,نيلين,amlodipine,5 mg,tablet,SYNTHETIC
+Tizol,تيزول,amlodipine,5 mg,tablet,SYNTHETIC
+Nutran,نوترين,amlodipine,5 mg,tablet,SYNTHETIC
+Papharm,بافارم,amlodipine,5 mg,tablet,SYNTHETIC
+Recil,ريسيل,amlodipine,5 mg,tablet,SYNTHETIC
+Sucora,سوكورا,amlodipine,10 mg,tablet,SYNTHETIC
+Dovita,دوفيتا,amlodipine,10 mg,tablet,SYNTHETIC
+Gavir,جافير,amlodipine,10 mg,tablet,SYNTHETIC
+Dopharm,دوفارم,amlodipine,10 mg,tablet,SYNTHETIC
+Sapharm,سافارم,amlodipine,10 mg,tablet,SYNTHETIC
+Becil,بيسيل,atorvastatin,10 mg,tablet,SYNTHETIC
+Rator,راتور,atorvastatin,10 mg,tablet,SYNTHETIC
+Tapharm,تافارم,atorvastatin,10 mg,tablet,SYNTHETIC
+Nuzol,نوزول,atorvastatin,10 mg,tablet,SYNTHETIC
+Nipharm,نيفارم,atorvastatin,10 mg,tablet,SYNTHETIC
+Lodex,لوديكس,atorvastatin,20 mg,tablet,SYNTHETIC
+Belyn,بيلين,atorvastatin,20 mg,tablet,SYNTHETIC
+Bevita,بيفيتا,atorvastatin,20 mg,tablet,SYNTHETIC
+Sumax,سوماكس,atorvastatin,20 mg,tablet,SYNTHETIC
+Tidex,تيديكس,atorvastatin,20 mg,tablet,SYNTHETIC
+Xomedix,زوميديكس,atorvastatin,40 mg,tablet,SYNTHETIC
+Vamox,فاموكس,atorvastatin,40 mg,tablet,SYNTHETIC
+Suvir,سوفير,atorvastatin,40 mg,tablet,SYNTHETIC
+Sazol,سازول,atorvastatin,40 mg,tablet,SYNTHETIC
+Finex,فينكس,atorvastatin,40 mg,tablet,SYNTHETIC
+Kenex,كينكس,rosuvastatin,10 mg,tablet,SYNTHETIC
+Jodex,جوديكس,rosuvastatin,10 mg,tablet,SYNTHETIC
+Lymedix,ليميديكس,rosuvastatin,10 mg,tablet,SYNTHETIC
+Timax,تيماكس,rosuvastatin,10 mg,tablet,SYNTHETIC
+Mamedix,ماميديكس,rosuvastatin,10 mg,tablet,SYNTHETIC
+Lydex,ليديكس,rosuvastatin,20 mg,tablet,SYNTHETIC
+Madex,ماديكس,rosuvastatin,20 mg,tablet,SYNTHETIC
+Nitor,نيتور,rosuvastatin,20 mg,tablet,SYNTHETIC
+Gavita,جافيتا,rosuvastatin,20 mg,tablet,SYNTHETIC
+Xotor,زوتور,rosuvastatin,20 mg,tablet,SYNTHETIC
+Lyril,ليريل,losartan,50 mg,tablet,SYNTHETIC
+Numedix,نوميديكس,losartan,50 mg,tablet,SYNTHETIC
+Vanex,فانكس,losartan,50 mg,tablet,SYNTHETIC
+Supharm,سوفارم,losartan,50 mg,tablet,SYNTHETIC
+Joril,جوريل,losartan,50 mg,tablet,SYNTHETIC
+Mipharm,ميفارم,losartan,100 mg,tablet,SYNTHETIC
+Mimox,ميموكس,losartan,100 mg,tablet,SYNTHETIC
+Jonex,جونكس,losartan,100 mg,tablet,SYNTHETIC
+Mivir,ميفير,losartan,100 mg,tablet,SYNTHETIC
+Timox,تيموكس,losartan,100 mg,tablet,SYNTHETIC
+Fizol,فيزول,bisoprolol,2.5 mg,tablet,SYNTHETIC
+Sutor,سوتور,bisoprolol,2.5 mg,tablet,SYNTHETIC
+Nulorin,نولورين,bisoprolol,2.5 mg,tablet,SYNTHETIC
+Hanex,هانكس,bisoprolol,2.5 mg,tablet,SYNTHETIC
+Miril,ميريل,bisoprolol,2.5 mg,tablet,SYNTHETIC
+Haril,هاريل,bisoprolol,5 mg,tablet,SYNTHETIC
+Lomox,لوموكس,bisoprolol,5 mg,tablet,SYNTHETIC
+Tadex,تاديكس,bisoprolol,5 mg,tablet,SYNTHETIC
+Fidex,فيديكس,bisoprolol,5 mg,tablet,SYNTHETIC
+Jomox,جوموكس,bisoprolol,5 mg,tablet,SYNTHETIC
+Gacil,جاسيل,omeprazole,20 mg,capsule,SYNTHETIC
+Racil,راسيل,omeprazole,20 mg,capsule,SYNTHETIC
+Filyn,فيلين,omeprazole,20 mg,capsule,SYNTHETIC
+Remedix,ريميديكس,omeprazole,20 mg,capsule,SYNTHETIC
+Nudex,نوديكس,omeprazole,20 mg,capsule,SYNTHETIC
+Renex,رينكس,omeprazole,40 mg,capsule,SYNTHETIC
+Suril,سوريل,omeprazole,40 mg,capsule,SYNTHETIC
+Nunex,نونكس,omeprazole,40 mg,capsule,SYNTHETIC
+Galorin,جالورين,omeprazole,40 mg,capsule,SYNTHETIC
+Vazol,فازول,omeprazole,40 mg,capsule,SYNTHETIC
+Nucora,نوكورا,esomeprazole,20 mg,tablet,SYNTHETIC
+Xovita,زوفيتا,esomeprazole,20 mg,tablet,SYNTHETIC
+Lymax,ليماكس,esomeprazole,20 mg,tablet,SYNTHETIC
+Qunex,كونكس,esomeprazole,20 mg,tablet,SYNTHETIC
+Xolorin,زولورين,esomeprazole,20 mg,tablet,SYNTHETIC
+Nicil,نيسيل,esomeprazole,40 mg,tablet,SYNTHETIC
+Locora,لوكورا,esomeprazole,40 mg,tablet,SYNTHETIC
+Redex,ريديكس,esomeprazole,40 mg,tablet,SYNTHETIC
+Ramax,راماكس,esomeprazole,40 mg,tablet,SYNTHETIC
+Lyvir,ليفير,esomeprazole,40 mg,tablet,SYNTHETIC
+Samox,ساموكس,pantoprazole,20 mg,tablet,SYNTHETIC
+Sanex,سانكس,pantoprazole,20 mg,tablet,SYNTHETIC
+Qudex,كوديكس,pantoprazole,20 mg,tablet,SYNTHETIC
+Lyzol,ليزول,pantoprazole,20 mg,tablet,SYNTHETIC
+Reril,ريريل,pantoprazole,20 mg,tablet,SYNTHETIC
+Saril,ساريل,pantoprazole,40 mg,tablet,SYNTHETIC
+Benex,بينكس,pantoprazole,40 mg,tablet,SYNTHETIC
+Fimox,فيموكس,pantoprazole,40 mg,tablet,SYNTHETIC
+Dolyn,دولين,pantoprazole,40 mg,tablet,SYNTHETIC
+Ralorin,رالورين,pantoprazole,40 mg,tablet,SYNTHETIC
+Xoril,زوريل,cetirizine,10 mg,tablet,SYNTHETIC
+Bemox,بيموكس,cetirizine,10 mg,tablet,SYNTHETIC
+Ticil,تيسيل,cetirizine,10 mg,tablet,SYNTHETIC
+Betran,بيترين,cetirizine,10 mg,tablet,SYNTHETIC
+Xocora,زوكورا,cetirizine,10 mg,tablet,SYNTHETIC
+Zevita,زيفيتا,cetirizine,5 mg/5ml,syrup,SYNTHETIC
+Vatran,فاترين,cetirizine,5 mg/5ml,syrup,SYNTHETIC
+Gapharm,جافارم,cetirizine,5 mg/5ml,syrup,SYNTHETIC
+Dovir,دوفير,cetirizine,5 mg/5ml,syrup,SYNTHETIC
+Gator,جاتور,cetirizine,5 mg/5ml,syrup,SYNTHETIC
+Nuril,نوريل,loratadine,10 mg,tablet,SYNTHETIC
+Halorin,هالورين,loratadine,10 mg,tablet,SYNTHETIC
+Retran,ريترين,loratadine,10 mg,tablet,SYNTHETIC
+Valorin,فالورين,loratadine,10 mg,tablet,SYNTHETIC
+Jolyn,جولين,loratadine,10 mg,tablet,SYNTHETIC
+Pazol,بازول,loratadine,5 mg/5ml,syrup,SYNTHETIC
+Suzol,سوزول,loratadine,5 mg/5ml,syrup,SYNTHETIC
+Donex,دونكس,loratadine,5 mg/5ml,syrup,SYNTHETIC
+Zecil,زيسيل,loratadine,5 mg/5ml,syrup,SYNTHETIC
+Jozol,جوزول,loratadine,5 mg/5ml,syrup,SYNTHETIC
+Salorin,سالورين,montelukast,4 mg,tablet,SYNTHETIC
+Mizol,ميزول,montelukast,4 mg,tablet,SYNTHETIC
+Zemedix,زيميديكس,montelukast,4 mg,tablet,SYNTHETIC
+Lylyn,ليلين,montelukast,4 mg,tablet,SYNTHETIC
+Vamax,فاماكس,montelukast,4 mg,tablet,SYNTHETIC
+Jovita,جوفيتا,montelukast,5 mg,tablet,SYNTHETIC
+Tavita,تافيتا,montelukast,5 mg,tablet,SYNTHETIC
+Mavir,مافير,montelukast,5 mg,tablet,SYNTHETIC
+Zemox,زيموكس,montelukast,5 mg,tablet,SYNTHETIC
+Xomax,زوماكس,montelukast,5 mg,tablet,SYNTHETIC
+Ketran,كيترين,montelukast,10 mg,tablet,SYNTHETIC
+Kezol,كيزول,montelukast,10 mg,tablet,SYNTHETIC
+Kecora,كيكورا,montelukast,10 mg,tablet,SYNTHETIC
+Numax,نوماكس,montelukast,10 mg,tablet,SYNTHETIC
+Xocil,زوسيل,montelukast,10 mg,tablet,SYNTHETIC
+Halyn,هالين,salbutamol,2 mg/5ml,syrup,SYNTHETIC
+Xonex,زونكس,salbutamol,2 mg/5ml,syrup,SYNTHETIC
+Sacora,ساكورا,salbutamol,2 mg/5ml,syrup,SYNTHETIC
+Vavir,فافير,salbutamol,2 mg/5ml,syrup,SYNTHETIC
+Bevir,بيفير,salbutamol,2 mg/5ml,syrup,SYNTHETIC
+Tavir,تافير,salbutamol,100 mcg,inhaler,SYNTHETIC
+Tanex,تانكس,salbutamol,100 mcg,inhaler,SYNTHETIC
+Tiril,تيريل,salbutamol,100 mcg,inhaler,SYNTHETIC
+Nupharm,نوفارم,salbutamol,100 mcg,inhaler,SYNTHETIC
+Padex,باديكس,salbutamol,100 mcg,inhaler,SYNTHETIC
+Belorin,بيلورين,levothyroxine,50 mcg,tablet,SYNTHETIC
+Tilyn,تيلين,levothyroxine,50 mcg,tablet,SYNTHETIC
+Domedix,دوميديكس,levothyroxine,50 mcg,tablet,SYNTHETIC
+Filorin,فيلورين,levothyroxine,50 mcg,tablet,SYNTHETIC
+Ficil,فيسيل,levothyroxine,50 mcg,tablet,SYNTHETIC
+Dotor,دوتور,levothyroxine,100 mcg,tablet,SYNTHETIC
+Nulyn,نولين,levothyroxine,100 mcg,tablet,SYNTHETIC
+Kedex,كيديكس,levothyroxine,100 mcg,tablet,SYNTHETIC
+Nimax,نيماكس,levothyroxine,100 mcg,tablet,SYNTHETIC
+Vamedix,فاميديكس,levothyroxine,100 mcg,tablet,SYNTHETIC
+Ralyn,رالين,diclofenac,50 mg,tablet,SYNTHETIC
+Rapharm,رافارم,diclofenac,50 mg,tablet,SYNTHETIC
+Macil,ماسيل,diclofenac,50 mg,tablet,SYNTHETIC
+Fitran,فيترين,diclofenac,50 mg,tablet,SYNTHETIC
+Pacora,باكورا,diclofenac,50 mg,tablet,SYNTHETIC
+Sulyn,سولين,diclofenac,1%,gel,SYNTHETIC
+Vapharm,فافارم,diclofenac,1%,gel,SYNTHETIC
+Qumax,كوماكس,diclofenac,1%,gel,SYNTHETIC
+Talyn,تالين,diclofenac,1%,gel,SYNTHETIC
+Hacora,هاكورا,diclofenac,1%,gel,SYNTHETIC
+Hapharm,هافارم,diclofenac,75 mg,injection,SYNTHETIC
+Lovir,لوفير,diclofenac,75 mg,injection,SYNTHETIC
+Zezol,زيزول,diclofenac,75 mg,injection,SYNTHETIC
+Lotran,لوترين,diclofenac,75 mg,injection,SYNTHETIC
+Jomax,جوماكس,diclofenac,75 mg,injection,SYNTHETIC
+Hazol,هازول,naproxen,500 mg,tablet,SYNTHETIC
+Kemedix,كيميديكس,naproxen,500 mg,tablet,SYNTHETIC
+Quvita,كوفيتا,naproxen,500 mg,tablet,SYNTHETIC
+Nivita,نيفيتا,naproxen,500 mg,tablet,SYNTHETIC
+Dodex,دوديكس,naproxen,500 mg,tablet,SYNTHETIC
+Kemox,كيموكس,domperidone,10 mg,tablet,SYNTHETIC
+Becora,بيكورا,domperidone,10 mg,tablet,SYNTHETIC
+Ranex,رانكس,domperidone,10 mg,tablet,SYNTHETIC
+Nucil,نوسيل,domperidone,10 mg,tablet,SYNTHETIC
+Pavir,بافير,domperidone,10 mg,tablet,SYNTHETIC
+Pacil,باسيل,domperidone,5 mg/5ml,syrup,SYNTHETIC
+Ratran,راترين,domperidone,5 mg/5ml,syrup,SYNTHETIC
+Nutor,نوتور,domperidone,5 mg/5ml,syrup,SYNTHETIC
+Xovir,زوفير,domperidone,5 mg/5ml,syrup,SYNTHETIC
+Sumedix,سوميديكس,domperidone,5 mg/5ml,syrup,SYNTHETIC
+Dozol,دوزول,metoclopramide,10 mg,tablet,SYNTHETIC
+Sunex,سونكس,metoclopramide,10 mg,tablet,SYNTHETIC
+Lycil,ليسيل,metoclopramide,10 mg,tablet,SYNTHETIC
+Xolyn,زولين,metoclopramide,10 mg,tablet,SYNTHETIC
+Gamax,جاماكس,metoclopramide,10 mg,tablet,SYNTHETIC
+Sator,ساتور,fluconazole,150 mg,capsule,SYNTHETIC
+Ravita,رافيتا,fluconazole,150 mg,capsule,SYNTHETIC
+Sulorin,سولورين,fluconazole,150 mg,capsule,SYNTHETIC
+Kemax,كيماكس,fluconazole,150 mg,capsule,SYNTHETIC
+Titran,تيترين,fluconazole,150 mg,capsule,SYNTHETIC
+Hacil,هاسيل,fluconazole,50 mg,capsule,SYNTHETIC
+Midex,ميديكس,fluconazole,50 mg,capsule,SYNTHETIC
+Dotran,دوترين,fluconazole,50 mg,capsule,SYNTHETIC
+Bezol,بيزول,fluconazole,50 mg,capsule,SYNTHETIC
+Qucil,كوسيل,fluconazole,50 mg,capsule,SYNTHETIC
+Vadex,فاديكس,vitamin d3,1000 IU,tablet,SYNTHETIC
+Bemedix,بيميديكس,vitamin d3,1000 IU,tablet,SYNTHETIC
+Xozol,زوزول,vitamin d3,1000 IU,tablet,SYNTHETIC
+Fimedix,فيميديكس,vitamin d3,1000 IU,tablet,SYNTHETIC
+Qucora,كوكورا,vitamin d3,1000 IU,tablet,SYNTHETIC
+Fitor,فيتور,vitamin d3,50000 IU,capsule,SYNTHETIC
+Mavita,مافيتا,vitamin d3,50000 IU,capsule,SYNTHETIC
+Lomedix,لوميديكس,vitamin d3,50000 IU,capsule,SYNTHETIC
+Havita,هافيتا,vitamin d3,50000 IU,capsule,SYNTHETIC
+Numox,نوموكس,vitamin d3,50000 IU,capsule,SYNTHETIC
+Lomax,لوماكس,folic acid,5 mg,tablet,SYNTHETIC
+Mator,ماتور,folic acid,5 mg,tablet,SYNTHETIC
+Quril,كوريل,folic acid,5 mg,tablet,SYNTHETIC
+Tipharm,تيفارم,folic acid,5 mg,tablet,SYNTHETIC
+Bepharm,بيفارم,folic acid,5 mg,tablet,SYNTHETIC
+Tator,تاتور,ferrous sulfate,200 mg,tablet,SYNTHETIC
+Tilorin,تيلورين,ferrous sulfate,200 mg,tablet,SYNTHETIC
+Gadex,جاديكس,ferrous sulfate,200 mg,tablet,SYNTHETIC
+Lonex,لونكس,ferrous sulfate,200 mg,tablet,SYNTHETIC
+Zecora,زيكورا,ferrous sulfate,200 mg,tablet,SYNTHETIC
+Panex,بانكس,ferrous sulfate,125 mg/5ml,syrup,SYNTHETIC
+Hamox,هاموكس,ferrous sulfate,125 mg/5ml,syrup,SYNTHETIC
+Lytor,ليتور,ferrous sulfate,125 mg/5ml,syrup,SYNTHETIC
+Suvita,سوفيتا,ferrous sulfate,125 mg/5ml,syrup,SYNTHETIC
+Docora,دوكورا,ferrous sulfate,125 mg/5ml,syrup,SYNTHETIC
+Galyn,جالين,prednisolone,5 mg,tablet,SYNTHETIC
+Jotran,جوترين,prednisolone,5 mg,tablet,SYNTHETIC
+Gazol,جازول,prednisolone,5 mg,tablet,SYNTHETIC
+Lymox,ليموكس,prednisolone,5 mg,tablet,SYNTHETIC
+Fipharm,فيفارم,prednisolone,5 mg,tablet,SYNTHETIC
+Quzol,كوزول,prednisolone,20 mg,tablet,SYNTHETIC
+Tamax,تاماكس,prednisolone,20 mg,tablet,SYNTHETIC
+Havir,هافير,prednisolone,20 mg,tablet,SYNTHETIC
+Jocil,جوسيل,prednisolone,20 mg,tablet,SYNTHETIC
+Sudex,سوديكس,prednisolone,20 mg,tablet,SYNTHETIC
+Nitran,نيترين,hydrocortisone,1%,cream,SYNTHETIC
+Loril,لوريل,hydrocortisone,1%,cream,SYNTHETIC
+Sacil,ساسيل,hydrocortisone,1%,cream,SYNTHETIC
+Gamedix,جاميديكس,hydrocortisone,1%,cream,SYNTHETIC
+Samax,ساماكس,hydrocortisone,1%,cream,SYNTHETIC
+Firil,فيريل,clotrimazole,1%,cream,SYNTHETIC
+Beril,بيريل,clotrimazole,1%,cream,SYNTHETIC
+Qulyn,كولين,clotrimazole,1%,cream,SYNTHETIC
+Malorin,مالورين,clotrimazole,1%,cream,SYNTHETIC
+Qutor,كوتور,clotrimazole,1%,cream,SYNTHETIC
+Talorin,تالورين,lisinopril,5 mg,tablet,SYNTHETIC
+Pamox,باموكس,lisinopril,5 mg,tablet,SYNTHETIC
+Relorin,ريلورين,lisinopril,5 mg,tablet,SYNTHETIC
+Hator,هاتور,lisinopril,5 mg,tablet,SYNTHETIC
+Keril,كيريل,lisinopril,5 mg,tablet,SYNTHETIC
+Sucil,سوسيل,lisinopril,10 mg,tablet,SYNTHETIC
+Maril,ماريل,lisinopril,10 mg,tablet,SYNTHETIC
+Nilorin,نيلورين,lisinopril,10 mg,tablet,SYNTHETIC
+Lolorin,لولورين,lisinopril,10 mg,tablet,SYNTHETIC
+Relyn,ريلين,lisinopril,10 mg,tablet,SYNTHETIC
+Mimedix,ميميديكس,enalapril,5 mg,tablet,SYNTHETIC
+Betor,بيتور,enalapril,5 mg,tablet,SYNTHETIC
+Kelorin,كيلورين,enalapril,5 mg,tablet,SYNTHETIC
+Tinex,تينكس,enalapril,5 mg,tablet,SYNTHETIC
+Gacora,جاكورا,enalapril,5 mg,tablet,SYNTHETIC
+Niril,نيريل,enalapril,10 mg,tablet,SYNTHETIC
+Micora,ميكورا,enalapril,10 mg,tablet,SYNTHETIC
+Docil,دوسيل,enalapril,10 mg,tablet,SYNTHETIC
+Retor,ريتور,enalapril,10 mg,tablet,SYNTHETIC
+Fivir,فيفير,enalapril,10 mg,tablet,SYNTHETIC
+Nicora,نيكورا,furosemide,40 mg,tablet,SYNTHETIC
+Micil,ميسيل,furosemide,40 mg,tablet,SYNTHETIC
+Recora,ريكورا,furosemide,40 mg,tablet,SYNTHETIC
+Raril,راريل,furosemide,40 mg,tablet,SYNTHETIC
+Mamax,ماماكس,furosemide,40 mg,tablet,SYNTHETIC
+Ficora,فيكورا,furosemide,20 mg,injection,SYNTHETIC
+Racora,راكورا,furosemide,20 mg,injection,SYNTHETIC
+Revir,ريفير,furosemide,20 mg,injection,SYNTHETIC
+Zenex,زينكس,furosemide,20 mg,injection,SYNTHETIC
+Samedix,ساميديكس,furosemide,20 mg,injection,SYNTHETIC
+Zeril,زيريل,spironolactone,25 mg,tablet,SYNTHETIC
+Xodex,زوديكس,spironolactone,25 mg,tablet,SYNTHETIC
+Nidex,نيديكس,spironolactone,25 mg,tablet,SYNTHETIC
+Ninex,نينكس,spironolactone,25 mg,tablet,SYNTHETIC
+Zemax,زيماكس,spironolactone,25 mg,tablet,SYNTHETIC
+Lytran,ليترين,aspirin,81 mg,tablet,SYNTHETIC
+Timedix,تيميديكس,aspirin,81 mg,tablet,SYNTHETIC
+Tivita,تيفيتا,aspirin,81 mg,tablet,SYNTHETIC
+Savita,سافيتا,aspirin,81 mg,tablet,SYNTHETIC
+Mimax,ميماكس,aspirin,81 mg,tablet,SYNTHETIC
+Nimedix,نيميديكس,gliclazide,30 mg,tablet,SYNTHETIC
+Zetor,زيتور,gliclazide,30 mg,tablet,SYNTHETIC
+Paril,باريل,gliclazide,30 mg,tablet,SYNTHETIC
+Remox,ريموكس,gliclazide,30 mg,tablet,SYNTHETIC
+Lotor,لوتور,gliclazide,30 mg,tablet,SYNTHETIC
+Sadex,ساديكس,gliclazide,60 mg,tablet,SYNTHETIC
+Lopharm,لوفارم,gliclazide,60 mg,tablet,SYNTHETIC
+Patran,باترين,gliclazide,60 mg,tablet,SYNTHETIC
+Pator,باتور,gliclazide,60 mg,tablet,SYNTHETIC
+Locil,لوسيل,gliclazide,60 mg,tablet,SYNTHETIC
+Zefixa,زيفيكسا,cefixime,400 mg,capsule,SYNTHETIC
+Cefimax,سيفيماكس,cefixime,400 mg,capsule,SYNTHETIC
+Rivaxa,ريفاكسا,rivaroxaban,20 mg,tablet,SYNTHETIC
+Panadex,بانادكس,paracetamol,500 mg,tablet,SYNTHETIC
+Panadex,بانادكس,paracetamol,1 g,tablet,SYNTHETIC
+Panadex,بانادكس,paracetamol,120 mg/5ml,syrup,SYNTHETIC

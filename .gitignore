@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+denylist.txt
+.streamlit/secrets.toml
+*.log
+outbox/
+*.db
+pharmaguard*.db
+.DS_Store
+outputs/*.xlsx
+.idea/
+.vscode/

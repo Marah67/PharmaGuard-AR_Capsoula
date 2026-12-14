@@ -1,0 +1,21 @@
+﻿case,product,ingredient,strength,form,expected_behavior
+A_out_of_stock_alt_in_stock,SPIRIVA 18MCG 30 INH. CAPS.+HANDIHALER,TIOTROPIUM BROMIDE,18 MCG,CAPSULE,should propose in-stock same ingredient/strength/form
+A_out_of_stock_alt_in_stock,HEBIUROXIME 125MG/5ML SUSP.  50ML,CEFUROXIME,125 MG,LIQUID,should propose in-stock same ingredient/strength/form
+A_out_of_stock_alt_in_stock,ETORICOX-HEXAL 30 MG 30 F.C.TABS.,ETORICOXIB,30 MG,TABLET,should propose in-stock same ingredient/strength/form
+A_out_of_stock_alt_in_stock,VAMID 10 MG 10 TABS.,LEFLUNOMIDE,10 MG,TABLET,should propose in-stock same ingredient/strength/form
+A_out_of_stock_alt_in_stock,PANTOMERICAN 20 MG 14 F.C. TABS.,PANTOPRAZOLE,20 MG,TABLET,should propose in-stock same ingredient/strength/form
+A_out_of_stock_alt_in_stock,SLOW-ZEM 90MG 10 CAPS.,DILTIAZEM,90 MG,CAPSULE,should propose in-stock same ingredient/strength/form
+B_out_of_stock_no_stock_alt,ERDOLYTIC 300 MG 20 CAPS.,ERDOSTEINE,300 MG,CAPSULE,"no in-stock alternative; propose from drug DB, needs order"
+B_out_of_stock_no_stock_alt,HOSTACORTIN H 5MG 30 TAB.,PREDNISOLONE,5 MG,TABLET,"no in-stock alternative; propose from drug DB, needs order"
+B_out_of_stock_no_stock_alt,ECACIPROFLOX 750 MG 20 F.C. TABS.,CIPROFLOXACIN,750 MG,TABLET,"no in-stock alternative; propose from drug DB, needs order"
+B_out_of_stock_no_stock_alt,IMEGLISPIRE 500 MG 30 F.C. TABS.,IMEGLIMIN,500 MG,TABLET,"no in-stock alternative; propose from drug DB, needs order"
+E_low_cover_under_3_days,LENALIDOMIDE EVA 10 MG 21 CAPS.,LENALIDOMIDE,10 MG,CAPSULE,flag as running low
+E_low_cover_under_3_days,L-ARGININE SEDICO 1000 MG 60 TABS.,L-ARGININE,1000 MG,TABLET,flag as running low
+E_low_cover_under_3_days,BISOCARD 2.5 MG 30 F.C.TAB.,BISOPROLOL FUMARATE,2.5 MG,TABLET,flag as running low
+E_low_cover_under_3_days,FLIBANORIN 100 MG 10 F.C. TABS.,FLIBANSERIN,100 MG,TABLET,flag as running low
+D_incomplete_row_missing_name,,,,,"isolate row, do not guess"
+D_incomplete_row_missing_name,,,,,"isolate row, do not guess"
+D_incomplete_row_missing_name,,,,,"isolate row, do not guess"
+C_ambiguous_name,,,,,"""EGY"" is the start of several different drugs -> ask the pharmacist, do not guess"
+C_ambiguous_name,,,,,"""DEX"" is the start of several different drugs -> ask the pharmacist, do not guess"
+C_ambiguous_name,,,,,"""CEF"" is the start of several different drugs -> ask the pharmacist, do not guess"

@@ -1,0 +1,34 @@
+{
+  "seed": 7,
+  "n_inventory_items": 303,
+  "sales_period": [
+    "2026-06-01",
+    "2026-11-30"
+  ],
+  "cases": {
+    "shortage_with_alt": {
+      "code": "A-S001",
+      "expected_alt_code": "B-S002",
+      "note": "تغطية ≈ 1.6 يوم، البديل مطابق (cefixime 400 mg capsule) ومتوفر بالفرع ب"
+    },
+    "shortage_no_alt": {
+      "code": "A-S003",
+      "note": "rivaroxaban لا بديل مطابق ولا ضمن اللائحة السورية"
+    },
+    "ambiguous_name": {
+      "code": "B-S004",
+      "name": "Panadex",
+      "note": "اسم بلا تركيز وله 3 تركيبات بالمرجع"
+    },
+    "incomplete_row": {
+      "code": "A-9999",
+      "file": "branchA_inventory.csv",
+      "note": "اسم وكمية فارغان"
+    }
+  },
+  "unknown_to_reference": [
+    "B-U001",
+    "B-U002",
+    "B-U003"
+  ]
+}
