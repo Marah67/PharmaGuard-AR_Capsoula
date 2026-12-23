@@ -1,9 +1,10 @@
-
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
+from datetime import datetime, date
 from pathlib import Path
 
 import pandas as pd
@@ -36,6 +37,7 @@ st.set_page_config(
 
 # ---------------------------------------------------------------------------
 # التصميم المخصص (CSS) + دعم RTL الكامل + خط Cairo
+# لوحة ألوان: أزرق أساسي + أوف-وايت + سليت داكن (بدون أخضر/بنفسجي/لافندر)
 # ---------------------------------------------------------------------------
 st.markdown(
     """
@@ -48,14 +50,13 @@ st.markdown(
         text-align: right;
     }
 
-    /* تحسين الخلفية العامة */
     .stApp {
         background-color: #f4f7fb;
     }
 
     /* ترويسة المشروع (Hero Banner) */
     .hero-banner {
-        background: linear-gradient(135deg, #0b2545 0%, #134074 60%, #1d5b9b 100%);
+        background: linear-gradient(135deg, #0b2545 0%, #134074 55%, #1d5b9b 100%);
         padding: 1.8rem 2.2rem;
         border-radius: 16px;
         color: #ffffff;
@@ -75,19 +76,19 @@ st.markdown(
     }
     .hero-subtitle {
         font-size: 0.98rem;
-        opacity: 0.9;
+        opacity: 0.92;
         margin-top: 0.35rem;
     }
     .hero-badge {
-        background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
         padding: 0.45rem 1rem;
         border-radius: 999px;
         font-size: 0.85rem;
         font-weight: 600;
     }
 
-    /* شريط المراحل (Stepper) */
+    /* شريط المراحل (Stepper) — بدون أخضر */
     .stepper {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -112,15 +113,15 @@ st.markdown(
         box-shadow: 0 4px 12px rgba(29, 91, 155, 0.12);
     }
     .step-card.done {
-        background: #ecfdf5;
-        border-color: #10b981;
-        color: #065f46;
+        background: #e8f1fb;
+        border-color: #134074;
+        color: #0b2545;
     }
     .step-card.paused {
         background: #fffbeb;
         border-color: #f59e0b;
         color: #92400e;
-        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
     }
 
     /* بطاقات المؤشرات (KPI Cards) */
@@ -139,7 +140,7 @@ st.markdown(
         border-right: 5px solid #134074;
     }
     .kpi-card.warn { border-right-color: #dc2626; }
-    .kpi-card.ok { border-right-color: #059669; }
+    .kpi-card.ok   { border-right-color: #1d5b9b; }
     .kpi-card.info { border-right-color: #0284c7; }
     .kpi-label {
         font-size: 0.85rem;
@@ -214,7 +215,6 @@ st.markdown(
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
-    /* تحسين الشريط الجانبي */
     section[data-testid="stSidebar"] {
         background-color: #ffffff;
         border-left: 1px solid #e2e8f0;
@@ -228,6 +228,22 @@ st.markdown(
         border-top: 1px solid #e2e8f0;
         margin-top: 2rem;
     }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #64748b;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+    }
+    .log-level-info  { color: #0284c7; font-weight: 700; }
+    .log-level-warn  { color: #d97706; font-weight: 700; }
+    .log-level-error { color: #dc2626; font-weight: 700; }
+    .log-level-debug { color: #64748b; font-weight: 600; }
+    .log-decision-approved { color: #1d5b9b; font-weight: 700; }
+    .log-decision-rejected { color: #dc2626; font-weight: 700; }
+    .log-decision-edited   { color: #d97706; font-weight: 700; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -250,10 +266,18 @@ if "pending_manual_duplicate" not in st.session_state:
     st.session_state.pending_manual_duplicate = None
 if "current_step" not in st.session_state:
     st.session_state.current_step = 0
+if "logs_page" not in st.session_state:
+    st.session_state.logs_page = 0
+if "confirm_clear_logs" not in st.session_state:
+    st.session_state.confirm_clear_logs = False
+if "session_ui_logs" not in st.session_state:
+    st.session_state.session_ui_logs = []
+
 
 def _go_step(step_index: int) -> None:
     st.session_state.current_step = step_index
     st.rerun()
+
 
 def _save_upload(uploaded, suffix: str) -> str | None:
     if uploaded is None:
@@ -262,6 +286,329 @@ def _save_upload(uploaded, suffix: str) -> str | None:
     tmp.write(uploaded.getvalue())
     tmp.close()
     return tmp.name
+
+
+def _append_ui_log(level: str, message: str, source: str = "ui", details: dict | None = None) -> None:
+    """سجل جلسة محلي اختياري (لا يغيّر منطق الوكيل)."""
+    st.session_state.session_ui_logs.append({
+        "ts": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+        "level": level.upper(),
+        "source": source,
+        "message": message,
+        "details": details,
+    })
+
+
+# ---------------------------------------------------------------------------
+# عارض السجلات — يعتمد على جدول decisions الفعلي في db.py
+# شكل السجل: {id, item_code, item_name, decision, approver, ts_utc, details}
+# + سجلات جلسة اختيارية (step_log / session_ui_logs)
+# ---------------------------------------------------------------------------
+LOGS_PAGE_SIZE = 25
+DECISION_LABELS = {
+    "approved": "موافق",
+    "rejected": "رفض",
+    "edited": "تعديل",
+}
+
+
+def _load_decision_logs(limit: int = 500) -> list[dict]:
+    """يقرأ من SQLite عبر db.get_decisions — الشكل الفعلي في المشروع."""
+    try:
+        import db as dbmod
+        db_path = os.environ.get("PHARMA_DB", "pharmaguard.db")
+        dbmod.init_db(db_path)
+        rows = dbmod.get_decisions(limit=limit, path=db_path)
+        out = []
+        for r in rows:
+            out.append({
+                "id": r.get("id"),
+                "ts": r.get("ts_utc") or "",
+                "level": "INFO",
+                "source": "decisions",
+                "message": (
+                    f"قرار [{DECISION_LABELS.get(r.get('decision'), r.get('decision'))}] "
+                    f"على «{r.get('item_name') or r.get('item_code') or '—'}» "
+                    f"بواسطة {r.get('approver') or '—'}"
+                ),
+                "decision": r.get("decision"),
+                "item_code": r.get("item_code"),
+                "item_name": r.get("item_name"),
+                "approver": r.get("approver"),
+                "details": r.get("details"),
+                "raw": dict(r),
+            })
+        return out
+    except Exception as exc:
+        return [{
+            "id": None,
+            "ts": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+            "level": "ERROR",
+            "source": "db",
+            "message": f"تعذر تحميل سجل القرارات: {exc}",
+            "decision": None,
+            "item_code": None,
+            "item_name": None,
+            "approver": None,
+            "details": None,
+            "raw": {"error": str(exc)},
+        }]
+
+
+def _load_session_step_logs() -> list[dict]:
+    """تحويل step_log الخاص بالجلسة إلى نفس الشكل للعرض."""
+    rows = []
+    for i, line in enumerate(st.session_state.get("step_log") or []):
+        level = "WARN" if "⏸" in str(line) or "توقف" in str(line) else "INFO"
+        rows.append({
+            "id": f"step-{i}",
+            "ts": "",
+            "level": level,
+            "source": "agent_steps",
+            "message": str(line),
+            "decision": None,
+            "item_code": None,
+            "item_name": None,
+            "approver": None,
+            "details": None,
+            "raw": {"line": line},
+        })
+    return rows
+
+
+def render_logs_viewer() -> None:
+    st.markdown(
+        '<div class="section-box"><div class="section-title">📜 عارض السجلات</div>',
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "المصدر الأساسي: جدول decisions في SQLite (db.get_decisions). "
+        "يُعرض أيضاً سجل خطوات الوكيل في الجلسة الحالية عند توفره."
+    )
+
+    # فلاتر
+    f1, f2, f3, f4 = st.columns([2, 1, 1, 1])
+    with f1:
+        q = st.text_input("بحث فوري", placeholder="اسم صنف، موافق، نص القرار...", key="logs_q")
+    with f2:
+        decision_f = st.selectbox(
+            "نوع القرار",
+            options=["ALL", "approved", "rejected", "edited"],
+            format_func=lambda x: "الكل" if x == "ALL" else DECISION_LABELS.get(x, x),
+            key="logs_decision",
+        )
+    with f3:
+        source_f = st.selectbox(
+            "المصدر",
+            options=["ALL", "decisions", "agent_steps", "ui"],
+            format_func=lambda x: {
+                "ALL": "الكل",
+                "decisions": "قرارات SQLite",
+                "agent_steps": "خطوات الوكيل",
+                "ui": "واجهة الجلسة",
+            }.get(x, x),
+            key="logs_source",
+        )
+    with f4:
+        date_f = st.date_input("من تاريخ (UTC)", value=None, key="logs_date")
+
+    b1, b2, b3, b4 = st.columns(4)
+    with b1:
+        if st.button("🔄 تحديث", use_container_width=True, key="logs_refresh"):
+            st.rerun()
+    with b2:
+        export_fmt = st.selectbox(
+            "صيغة التصدير",
+            ["JSON", "CSV"],
+            key="logs_export_fmt",
+            label_visibility="collapsed",
+        )
+    with b3:
+        do_export = st.button("⬇️ تصدير المعروض", use_container_width=True, key="logs_export_btn")
+    with b4:
+        if st.button("🗑 مسح عرض الجلسة", use_container_width=True, key="logs_clear_btn"):
+            st.session_state.confirm_clear_logs = True
+
+    if st.session_state.confirm_clear_logs:
+        st.warning("تأكيد مسح سجلات العرض المحلية للجلسة فقط؟ (جدول decisions في SQLite لن يُمس)")
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("نعم، امسح العرض المحلي", type="primary", key="logs_clear_yes"):
+                st.session_state.session_ui_logs = []
+                st.session_state.step_log = []
+                st.session_state.confirm_clear_logs = False
+                st.session_state.logs_page = 0
+                st.rerun()
+        with c2:
+            if st.button("إلغاء", key="logs_clear_no"):
+                st.session_state.confirm_clear_logs = False
+                st.rerun()
+
+    # دمج المصادر
+    all_logs: list[dict] = []
+    all_logs.extend(_load_decision_logs(limit=500))
+    all_logs.extend(_load_session_step_logs())
+    for row in st.session_state.session_ui_logs:
+        all_logs.append({
+            "id": None,
+            "ts": row.get("ts", ""),
+            "level": row.get("level", "INFO"),
+            "source": row.get("source", "ui"),
+            "message": row.get("message", ""),
+            "decision": None,
+            "item_code": None,
+            "item_name": None,
+            "approver": None,
+            "details": row.get("details"),
+            "raw": row,
+        })
+
+    # الأحدث أولاً (حسب ts إن وُجد)
+    all_logs = sorted(all_logs, key=lambda x: x.get("ts") or "", reverse=True)
+
+    def _match(row: dict) -> bool:
+        if decision_f != "ALL" and row.get("decision") != decision_f:
+            # سجلات بدون decision (خطوات الوكيل) تُستبعد عند فلتر قرار محدد
+            if row.get("source") == "decisions":
+                return False
+            return False
+        if source_f != "ALL" and row.get("source") != source_f:
+            return False
+        if q:
+            blob = " ".join([
+                str(row.get("message") or ""),
+                str(row.get("item_name") or ""),
+                str(row.get("item_code") or ""),
+                str(row.get("approver") or ""),
+                str(row.get("details") or ""),
+            ]).lower()
+            if q.lower() not in blob:
+                return False
+        if date_f and row.get("ts"):
+            try:
+                ts_s = str(row["ts"]).replace("Z", "+00:00")
+                ts_date = datetime.fromisoformat(ts_s).date()
+                if ts_date < date_f:
+                    return False
+            except Exception:
+                pass
+        return True
+
+    filtered = [r for r in all_logs if _match(r)]
+
+    if do_export and filtered:
+        if export_fmt == "JSON":
+            payload = json.dumps(
+                [r.get("raw") if r.get("raw") is not None else r for r in filtered],
+                ensure_ascii=False,
+                indent=2,
+                default=str,
+            )
+            st.download_button(
+                "تحميل JSON",
+                payload,
+                file_name=f"pharmaguard_logs_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json",
+                mime="application/json",
+                key="logs_dl_json",
+            )
+        else:
+            df_exp = pd.DataFrame([
+                {
+                    "ts": r.get("ts"),
+                    "source": r.get("source"),
+                    "decision": r.get("decision"),
+                    "item_code": r.get("item_code"),
+                    "item_name": r.get("item_name"),
+                    "approver": r.get("approver"),
+                    "message": r.get("message"),
+                    "details": r.get("details"),
+                }
+                for r in filtered
+            ])
+            csv_bytes = df_exp.to_csv(index=False).encode("utf-8-sig")
+            st.download_button(
+                "تحميل CSV",
+                csv_bytes,
+                file_name=f"pharmaguard_logs_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.csv",
+                mime="text/csv",
+                key="logs_dl_csv",
+            )
+
+    total = len(filtered)
+    if total == 0:
+        st.markdown(
+            '<div class="empty-state">لا توجد سجلات مطابقة للفلاتر الحالية.</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        pages = max(1, (total + LOGS_PAGE_SIZE - 1) // LOGS_PAGE_SIZE)
+        page = min(st.session_state.logs_page, pages - 1)
+        st.session_state.logs_page = page
+        start = page * LOGS_PAGE_SIZE
+        chunk = filtered[start: start + LOGS_PAGE_SIZE]
+
+        st.caption(f"عرض {start + 1}–{min(start + LOGS_PAGE_SIZE, total)} من {total}")
+
+        for i, row in enumerate(chunk):
+            level = row.get("level") or "INFO"
+            decision = row.get("decision")
+            if decision == "approved":
+                badge_cls = "log-decision-approved"
+            elif decision == "rejected":
+                badge_cls = "log-decision-rejected"
+            elif decision == "edited":
+                badge_cls = "log-decision-edited"
+            elif level in ("WARN", "WARNING"):
+                badge_cls = "log-level-warn"
+            elif level == "ERROR":
+                badge_cls = "log-level-error"
+            else:
+                badge_cls = "log-level-info"
+
+            ts_show = row.get("ts") or "—"
+            label = f"{ts_show}  |  {row.get('source', '')}  —  {str(row.get('message', ''))[:90]}"
+            with st.expander(label):
+                st.markdown(
+                    f'<span class="{badge_cls}">{decision or level}</span>',
+                    unsafe_allow_html=True,
+                )
+                st.write("**الرسالة:**", row.get("message"))
+                st.write("**المصدر:**", row.get("source"))
+                st.write("**الوقت (UTC):**", row.get("ts") or "—")
+                if row.get("item_name") or row.get("item_code"):
+                    st.write("**الصنف:**", row.get("item_name") or "—", "|", row.get("item_code") or "—")
+                if row.get("approver"):
+                    st.write("**الموافق/المراجع:**", row.get("approver"))
+                if row.get("details") is not None:
+                    st.write("**التفاصيل:**")
+                    if isinstance(row["details"], (dict, list)):
+                        st.json(row["details"])
+                    else:
+                        st.code(str(row["details"]))
+                st.write("**JSON الخام:**")
+                st.code(
+                    json.dumps(row.get("raw") if row.get("raw") is not None else row,
+                               ensure_ascii=False, indent=2, default=str),
+                    language="json",
+                )
+
+        nav_l, nav_c, nav_r = st.columns([1, 2, 1])
+        with nav_l:
+            if st.button("السابق", disabled=page <= 0, key="logs_prev"):
+                st.session_state.logs_page = max(0, page - 1)
+                st.rerun()
+        with nav_c:
+            st.markdown(
+                f"<div style='text-align:center;color:#64748b;'>صفحة {page + 1} / {pages}</div>",
+                unsafe_allow_html=True,
+            )
+        with nav_r:
+            if st.button("التالي", disabled=page >= pages - 1, key="logs_next"):
+                st.session_state.logs_page = min(pages - 1, page + 1)
+                st.rerun()
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------------------------
 # الشريط الجانبي: الإعدادات
@@ -345,9 +692,9 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# شريط التنقّل بين الخطوات (بالترتيب: الإدخال -> تشغيل الوكيل -> بوابة الموافقة)
+# شريط التنقّل بين الخطوات
 # ---------------------------------------------------------------------------
-nav1, nav2, nav3 = st.columns(3)
+nav1, nav2, nav3, nav4 = st.columns(4)
 with nav1:
     if st.button(
         "📝 1. الإدخال اليدوي والمراجعة",
@@ -370,6 +717,13 @@ with nav3:
         use_container_width=True,
     ):
         _go_step(2)
+with nav4:
+    if st.button(
+        "📜 4. السجلات",
+        type="primary" if st.session_state.current_step == 3 else "secondary",
+        use_container_width=True,
+    ):
+        _go_step(3)
 
 # ===========================================================================
 # الخطوة 1: الإدخال اليدوي والمراجعة
@@ -470,6 +824,7 @@ if st.session_state.current_step == 0:
                     entry["db_id"] = entry_id
                     entry["review_status"] = "pending"
                     st.session_state.manual_entries.append(entry)
+                    _append_ui_log("INFO", f"إضافة إدخال يدوي: {entry['item_name']}", "ui", {"db_id": entry_id})
                     st.success("تمت إضافة الإدخال بنجاح.")
                 st.rerun()
             except Exception as exc:
@@ -743,6 +1098,11 @@ elif st.session_state.current_step == 1:
             st.session_state.last_values = state.values
             st.session_state.paused = bool(state.next)
             st.session_state.config = config
+            _append_ui_log(
+                "INFO",
+                "اكتمل تشغيل الوكيل حتى نقطة الموافقة" if st.session_state.paused else "انتهى المسار بدون توقف",
+                "ui",
+            )
 
         st.success("اكتمل المسار حتى نقطة الموافقة — اضغط «التالي» للانتقال إلى بوابة الموافقة والتنفيذ." if st.session_state.paused else "انتهى المسار (بدون توقف للموافقة)")
         st.rerun()
@@ -925,6 +1285,12 @@ elif st.session_state.current_step == 2:
                             final_state = graph.get_state(config)
                             st.session_state.last_values = final_state.values
                             st.session_state.paused = bool(final_state.next)
+                            _append_ui_log(
+                                "INFO",
+                                f"تنفيذ قرار: {decision}",
+                                "ui",
+                                {"approver": (approver or "").strip()},
+                            )
                             st.success("تم تنفيذ القرار بنجاح.")
                             st.rerun()
                         except Exception as e:
@@ -963,6 +1329,17 @@ elif st.session_state.current_step == 2:
         if st.button("→ السابق: تشغيل الوكيل والنتائج", use_container_width=True):
             _go_step(1)
 
+# ===========================================================================
+# الخطوة 4: عارض السجلات
+# ===========================================================================
+elif st.session_state.current_step == 3:
+    render_logs_viewer()
+    st.markdown("---")
+    col_prev, _ = st.columns([1, 3])
+    with col_prev:
+        if st.button("→ السابق: بوابة الموافقة والتنفيذ", use_container_width=True):
+            _go_step(2)
+
 # ---------------------------------------------------------------------------
 # التذييل (Footer)
 # ---------------------------------------------------------------------------
@@ -974,4 +1351,3 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
