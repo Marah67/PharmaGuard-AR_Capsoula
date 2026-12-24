@@ -347,7 +347,8 @@ def find_manual_duplicate(item_name, item_code=None, branch=None, inventory_date
 
 
 def update_manual_entry(entry_id, quantity=None, sales_quantity=None, confidence="unknown",
-                        details=None, path=None, ts=None):
+                        details=None, path=None, ts=None,
+                        active_ingredient=None, strength=None, dosage_form=None):
     """Update an existing manual entry instead of inserting a duplicate."""
     ts = ts or datetime.now(timezone.utc).isoformat(timespec="seconds")
     if confidence not in VALID_CONFIDENCE:
@@ -357,11 +358,15 @@ def update_manual_entry(entry_id, quantity=None, sales_quantity=None, confidence
             """
             UPDATE manual_entries
             SET quantity=?, sales_quantity=?, confidence=?, details=?,
+                active_ingredient=coalesce(?, active_ingredient),
+                strength=coalesce(?, strength),
+                dosage_form=coalesce(?, dosage_form),
                 updated_at=?,
                 review_status='pending', reviewed_by=NULL, reviewed_at=NULL, review_note=NULL
             WHERE id=?
             """,
-            (quantity, sales_quantity, confidence, details, ts, entry_id),
+            (quantity, sales_quantity, confidence, details,
+             active_ingredient, strength, dosage_form, ts, entry_id),
         )
         if cur.rowcount != 1:
             raise ValueError("الإدخال السابق غير موجود")
