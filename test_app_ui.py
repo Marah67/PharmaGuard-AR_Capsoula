@@ -15,7 +15,7 @@ APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 
 
 def _element(elements, label):
-    return next(element for element in elements if element.label == label)
+    return next(element for element in elements if element.label.removesuffix(" ✓") == label)
 
 
 def _submit_manual_entry(
@@ -46,12 +46,12 @@ def _submit_manual_entry(
 
 def _approve_manual_entry(at):
     _element(at.text_input, "اسم الصيدلاني المراجع (إلزامي للموافقة)").set_value("د. رامي")
-    _element(at.button, "✅ اعتماد الإدخال").click().run()
+    _element(at.button, "اعتماد الإدخال").click().run()
 
 
 def _run_agent(at):
-    _element(at.button, "🚀 2. تشغيل الوكيل والنتائج").click().run()
-    _element(at.button, "▶ تشغيل الوكيل حتى نقطة الموافقة").click().run()
+    _element(at.button, "2. تشغيل الوكيل").click().run()
+    _element(at.button, "تشغيل الوكيل حتى نقطة الموافقة").click().run()
 
 
 @pytest.fixture
@@ -88,7 +88,7 @@ def test_empty_manual_entry_shows_required_name_error(app):
 
 
 def test_navigation_moves_to_agent_step(app):
-    _element(app.button, "🚀 2. تشغيل الوكيل والنتائج").click().run()
+    _element(app.button, "2. تشغيل الوكيل").click().run()
 
     assert app.session_state["current_step"] == 1
     assert any(
@@ -145,9 +145,9 @@ from collections import Counter
 from streamlit.testing.v1 import AppTest
 
 at = AppTest.from_file("app.py", default_timeout=90).run()
-at.checkbox[2].set_value(True).run()
-at.button[1].click().run()
-at.button[4].click().run()
+next(c for c in at.checkbox if "العيّنة" in c.label).check().run()
+next(b for b in at.button if b.label.startswith("2. تشغيل الوكيل")).click().run()
+next(b for b in at.button if b.label == "تشغيل الوكيل حتى نقطة الموافقة").click().run()
 alternatives = at.session_state["last_values"]["alternatives"]
 print(json.dumps({
     "exceptions": len(at.exception),
@@ -277,7 +277,7 @@ def test_image_case_4_duplicate_is_updated_as_one_database_row(monkeypatch, tmp_
     assert len(db.get_manual_entries(path=db_path)) == 1
 
 
-def test_image_case_5_unknown_quantity_produces_no_shortage(monkeypatch, tmp_path):
+def test_image_case_5_unknown_quantity_goes_to_review_without_alternatives(monkeypatch, tmp_path):
     monkeypatch.setenv("PHARMA_DB", str(tmp_path / "case5.db"))
     at = AppTest.from_file(str(APP_PATH), default_timeout=90).run()
 
@@ -291,8 +291,10 @@ def test_image_case_5_unknown_quantity_produces_no_shortage(monkeypatch, tmp_pat
     _approve_manual_entry(at)
     _run_agent(at)
 
-    assert at.session_state["last_values"]["shortages"] == []
-    assert at.session_state["last_values"]["alternatives"] == []
+    # الكمية غير المعروفة تظهر للمراجعة فقط: ليست نقصاً ولا تأخذ بدائل.
+    shortage = at.session_state["last_values"]["shortages"][0]
+    assert shortage["below_threshold"] is False
+    assert all(x["candidates"] == [] for x in at.session_state["last_values"]["alternatives"])
 
 
 def test_image_case_6_approved_entry_returns_after_reopen(monkeypatch, tmp_path):
