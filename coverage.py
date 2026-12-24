@@ -1,9 +1,4 @@
-"""
-coverage.py — حساب أيام التغطية وتحديد النواقص (العضو ج)
 
-أيام التغطية = الكمية المتوفرة / متوسط الاستهلاك اليومي (من المبيعات).
-الأصناف تحت الحد (افتراضي 7 أيام) تُعد نواقص وتُمرَّر إلى البدائل.
-"""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -137,7 +132,11 @@ def compute_coverage(
             "manufacturer": norm.get("manufacturer"),
         }
 
-        if below or norm.get("match_status") in ("unmatched", "review_required", "invalid"):
+        if qty_f is None:
+            item["needs_pharmacist"] = True
+            item["review_reason"] = "الكمية غير معروفة: أدخل كمية صحيحة."
+
+        if below or qty_f is None or norm.get("match_status") in ("unmatched", "review_required", "invalid"):
             shortages.append(item)
 
     return shortages
