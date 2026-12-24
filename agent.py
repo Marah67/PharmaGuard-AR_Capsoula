@@ -1,9 +1,3 @@
-"""agent.py - PharmaGuard-AR LangGraph workflow.
-
-المسار: ingest -> normalize -> coverage -> alternatives -> evidence gate
-        -> approval (توقف حقيقي interrupt) -> action
-لا يصل الوكيل إلى action_node إلا بعد قرار "approved" من صيدلاني حقيقي.
-"""
 
 from __future__ import annotations
 
@@ -75,13 +69,29 @@ def alternatives_node(state: AgentState) -> dict:
 
     drugs, syria = load_alternative_sources()
 
+    all_items = state.get("shortages", [])
+    # لا بدائل إلا لنقص فعلي موجود في المخزون
+    real = [s for s in all_items if s.get("below_threshold", True)]
+
     results = build_alternatives(
-        shortages=state.get("shortages", []),
+        shortages=real,
         drug_database=drugs,
         syrian_registry=syria,
         stock_rows=_identified_stock(state) or state.get("stock_rows"),
         request_text=state.get("goal", ""),
     )
+
+    if not any(r.get("status") == "rejected_unsafe_request" for r in results):
+        for s in all_items:
+            if not s.get("below_threshold", True):
+                results.append({
+                    "original_name": s.get("original_name"),
+                    "status": "review_required",
+                    "candidates": [],
+                    "evidence": [],
+                    "needs_pharmacist": True,
+                    "message": s.get("review_reason") or "لم يثبت وجود نقص فعلي؛ لا يُقترح بديل.",
+                })
 
     evidence = []
     for result in results:
@@ -179,12 +189,17 @@ def approval_node(state: AgentState) -> dict:
         choice = str(decision.get("decision", "")).strip().lower()
         approver = str(decision.get("approver", "")).strip()
         chat_id = str(decision.get("chat_id", "") or state.get("chat_id", "")).strip()
+        rejection_reason = str(decision.get("rejection_reason", "")).strip()
     else:
         choice = str(decision or "").strip().lower()
         approver = ""
         chat_id = str(state.get("chat_id", "")).strip()
+        rejection_reason = ""
 
     if choice == "approved" and not approver:
+        choice = "pending"
+
+    if choice == "rejected" and not rejection_reason:
         choice = "pending"
 
     if choice not in VALID_DECISIONS:
@@ -192,6 +207,8 @@ def approval_node(state: AgentState) -> dict:
 
     result = dict(state.get("result", {}))
     result["approver"] = approver or None
+    if rejection_reason:
+        result["rejection_reason"] = rejection_reason
     if chat_id:
         result["chat_id"] = chat_id
 
@@ -204,7 +221,12 @@ def approval_node(state: AgentState) -> dict:
             dbmod.log_decision(
                 item_code=None, decision=choice,
                 approver=approver or "(لم يُذكر الاسم)",
-                item_name="(كل الطلب)", details="قرار على مستوى الطلب كاملاً",
+                item_name="(كل الطلب)",
+                details=(
+                    f"قرار على مستوى الطلب كاملاً. سبب الرفض: {rejection_reason}"
+                    if choice == "rejected"
+                    else "قرار على مستوى الطلب كاملاً"
+                ),
                 path=db_path,
             )
             result["db_logged"] = 1
