@@ -209,7 +209,7 @@ def test_ingest_merges_manual_inventory_and_sales(tmp_path):
     assert result["clean_rows"][0]["quantity"] == 7
 
 
-def test_explicit_confirmed_manual_identity_is_normalized():
+def test_confirmed_alone_is_not_proof_of_identity():
     drug_db = _load_database("data/egyptian_drugs_clean.csv")
     result = normalize_one({
         "item_name": "اسم غير معروف",
@@ -219,10 +219,22 @@ def test_explicit_confirmed_manual_identity_is_normalized():
         "data_confidence": "confirmed",
     }, drug_db)
 
+    assert result["match_status"] == "review_required"
+    assert result["needs_pharmacist"] is True
+
+
+def test_confirmed_entry_verified_by_database_is_matched():
+    drug_db = _load_database("data/egyptian_drugs_clean.csv")
+    result = normalize_one({
+        "item_name": "BRUFEN",
+        "active_ingredient": "IBUPROFEN",
+        "strength": "400 MG",
+        "dosage_form": "TABLET",
+        "data_confidence": "confirmed",
+    }, drug_db)
+
     assert result["match_status"] == "matched"
-    assert result["generic_name"] == "AMLODIPINE"
-    assert result["strength"] == "5 MG"
-    assert result["dosage_form"] == "TABLET"
+    assert result["matched_commercial_name"].startswith("BRUFEN 400")
 
 
 def test_estimated_manual_identity_requires_review():
