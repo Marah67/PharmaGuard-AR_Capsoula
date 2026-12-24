@@ -1,20 +1,3 @@
-"""
-alternatives.py
-PharmaGuard-AR | Step 3: Evidence-based alternative candidates.
-
-This module:
-1. Finds products with the SAME active ingredient(s), strength, and dosage form.
-2. Checks the active ingredient(s) against the Syrian national registry.
-3. Prioritizes candidates with confirmed positive pharmacy stock.
-4. Refuses dose/treatment-advice requests.
-5. Does not make a clinical recommendation or approve a substitution.
-
-Important:
-- The Syrian registry in this project contains generic ingredients only.
-  It does NOT verify strength or dosage form.
-- Stock is never assumed. If stock_rows is not supplied, stock is "unknown".
-- A pharmacist must review and approve every proposed alternative.
-"""
 
 from __future__ import annotations
 
@@ -199,9 +182,6 @@ def _registry_evidence(
                 "scope": "active ingredient presence only; strength and dosage form are not verified",
             })
 
-    if found_ingredients != set(ingredient_key):
-        return []
-
     return evidence
 
 
@@ -295,6 +275,23 @@ def find_alternatives(
     if not registry_evidence:
         result["status"] = "rejected_no_registry_evidence"
         result["message"] = "No supporting active-ingredient record was found in the Syrian registry."
+        return result
+
+    covered_ingredients = set()
+    for evidence in registry_evidence:
+        covered_ingredients.update(_split_ingredients(evidence.get("ingredients", "")))
+        generic_name = _clean(evidence.get("generic_name", ""))
+        if generic_name:
+            covered_ingredients.add(generic_name)
+
+    # وجود مواد إضافية في سطور التركيبات لا يُبطل الدليل؛ المهم أن كل مادة مطلوبة موجودة.
+    if not set(wanted_ingredients) <= covered_ingredients:
+        result["status"] = "review_required"
+        result["message"] = (
+            "Registry evidence is incomplete for all active ingredients; "
+            "pharmacist review is required."
+        )
+        result["evidence"] = registry_evidence
         return result
 
     target_strength = _clean(strength)
