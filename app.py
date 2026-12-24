@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 from datetime import datetime, date
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -32,218 +33,200 @@ st.set_page_config(
     page_title="PharmaGuard-AR | Capsoula",
     page_icon="💊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------------------
-# التصميم المخصص (CSS) + دعم RTL الكامل + خط Cairo
-# لوحة ألوان: أزرق أساسي + أوف-وايت + سليت داكن (بدون أخضر/بنفسجي/لافندر)
+# التصميم المخصص (CSS) — RTL + تدرجات الأزرق فقط
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 
-    html, body, [class*="css"] {
-        font-family: 'Cairo', sans-serif !important;
-        direction: rtl;
-        text-align: right;
+    :root {
+        --b950: #06172e; --b900: #0a2450; --b800: #0f357a; --b700: #1549a8;
+        --b600: #1d63d8; --b500: #3b82f6; --b300: #93c5fd; --b200: #bfdbfe;
+        --b100: #dbeafe; --b50: #eff6ff; --page: #f5f9ff;
+        --grad: linear-gradient(135deg, var(--b900), var(--b600));
     }
 
-    .stApp {
-        background-color: #f4f7fb;
+    html, body { direction: rtl; text-align: right; }
+    .stApp, .stApp p, .stApp label, .stApp input, .stApp textarea, .stApp button,
+    .stApp h1, .stApp h2, .stApp h3, .stApp li {
+        font-family: 'IBM Plex Sans Arabic', sans-serif;
     }
+    .stApp { background: linear-gradient(180deg, var(--b100) 0, var(--page) 340px); color: var(--b950); }
+    header[data-testid="stHeader"] { background: transparent; }
+    .block-container { max-width: 1180px; padding-top: 3.5rem; }
+    pre, code, [data-testid="stJson"] { direction: ltr; text-align: left; }
 
-    /* ترويسة المشروع (Hero Banner) */
+    /* الترويسة */
     .hero-banner {
-        background: linear-gradient(135deg, #0b2545 0%, #134074 55%, #1d5b9b 100%);
-        padding: 1.8rem 2.2rem;
-        border-radius: 16px;
-        color: #ffffff;
-        margin-bottom: 1.4rem;
-        box-shadow: 0 10px 25px rgba(11, 37, 69, 0.14);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
+        background:
+            radial-gradient(ellipse at 50% -40%, rgba(147,197,253,0.45), transparent 65%),
+            linear-gradient(120deg, var(--b950) 0%, var(--b800) 50%, var(--b700) 100%);
+        padding: 3rem 2rem; border-radius: 22px; margin-bottom: 1.4rem; text-align: center;
+        box-shadow: 0 22px 45px -22px rgba(10, 36, 80, 0.6);
     }
-    .hero-title {
-        font-size: 2rem;
-        font-weight: 800;
-        margin: 0;
-        letter-spacing: -0.3px;
+    .hero-banner .hero-title {
+        text-align: center; direction: ltr; color: #fff;
+        font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 700; margin: 0; padding: 0;
     }
-    .hero-subtitle {
-        font-size: 0.98rem;
-        opacity: 0.92;
-        margin-top: 0.35rem;
-    }
-    .hero-badge {
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        padding: 0.45rem 1rem;
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 600;
+    .hero-title a, [data-testid="stHeaderActionElements"] { display: none !important; }
+    .stApp .hero-subtitle {
+        color: var(--b100); font-size: 1.05rem; margin: 0.6rem auto 0; max-width: 620px; text-align: center;
     }
 
-    /* شريط المراحل (Stepper) — بدون أخضر */
-    .stepper {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
-    }
-    .step-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.7rem 0.9rem;
-        text-align: center;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #64748b;
-        transition: all 0.2s ease;
-    }
-    .step-card.active {
-        background: #eff6ff;
-        border-color: #1d5b9b;
-        color: #0b2545;
-        box-shadow: 0 4px 12px rgba(29, 91, 155, 0.12);
-    }
-    .step-card.done {
-        background: #e8f1fb;
-        border-color: #134074;
-        color: #0b2545;
-    }
-    .step-card.paused {
-        background: #fffbeb;
-        border-color: #f59e0b;
-        color: #92400e;
-        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
-    }
-
-    /* بطاقات المؤشرات (KPI Cards) */
-    .kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1rem;
-        margin: 1rem 0 1.4rem 0;
-    }
-    .kpi-card {
-        background: #ffffff;
-        border-radius: 14px;
-        padding: 1.1rem 1.2rem;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        border-right: 5px solid #134074;
-    }
-    .kpi-card.warn { border-right-color: #dc2626; }
-    .kpi-card.ok   { border-right-color: #1d5b9b; }
-    .kpi-card.info { border-right-color: #0284c7; }
-    .kpi-label {
-        font-size: 0.85rem;
-        color: #64748b;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
-    }
-    .kpi-value {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: #0f172a;
-        line-height: 1.2;
-    }
-
-    /* بطاقة المحتوى */
-    .section-box {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.2rem 1.4rem;
-        margin-bottom: 1.1rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-    }
+    /* عناوين الأقسام */
     .section-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #0b2545;
-        margin-bottom: 0.6rem;
+        font-size: 1.12rem; font-weight: 700; color: var(--b900);
+        background: linear-gradient(270deg, var(--b100), rgba(219,234,254,0));
+        border-right: 4px solid var(--b600); border-radius: 8px;
+        padding: 0.65rem 1rem; margin: 1.4rem 0 0.8rem;
     }
 
-    /* بطاقة البديل الدوائي */
+    /* المؤشرات */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0 1.4rem; }
+    .kpi-card { border-radius: 16px; padding: 1.1rem 1.3rem; color: #fff; }
+    .kpi-card.ok   { background: linear-gradient(135deg, #1d63d8, #2f78ee); }
+    .kpi-card.info { background: linear-gradient(135deg, #1549a8, #1d63d8); }
+    .kpi-card.warn { background: linear-gradient(135deg, #06172e, #0f357a); }
+    .kpi-card.alt  { background: linear-gradient(135deg, #0f357a, #1549a8); }
+    .kpi-label { font-size: 0.88rem; color: var(--b100); }
+    .kpi-value { font-size: 2.1rem; font-weight: 700; line-height: 1.3; }
+    @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
     .alt-card {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-right: 4px solid #134074;
-        border-radius: 10px;
-        padding: 0.85rem 1rem;
-        margin-bottom: 0.65rem;
+        background: linear-gradient(270deg, var(--b50), #fff); border: 1px solid var(--b200);
+        border-right: 4px solid var(--b700); border-radius: 10px;
+        padding: 0.85rem 1rem; margin-bottom: 0.65rem;
     }
 
-    /* تحسين الأزرار */
-    div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #0b2545, #1d5b9b);
-        border: none;
-        border-radius: 10px;
-        padding: 0.55rem 1.2rem;
-        font-weight: 700;
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(11, 37, 69, 0.2);
+    /* الأزرار */
+    .stButton button, .stDownloadButton button, .stFormSubmitButton button, .stLinkButton a {
+        border-radius: 10px; font-weight: 600; min-height: 2.8rem;
+        background: #fff; color: var(--b800); border: 1px solid var(--b200);
     }
-    div.stButton > button[kind="primary"]:hover {
-        background: linear-gradient(135deg, #134074, #2563eb);
-        border: none;
+    .stButton button:hover, .stDownloadButton button:hover, .stLinkButton a:hover {
+        background: var(--b50); color: var(--b900); border-color: var(--b500);
+    }
+    button[kind="primary"], button[kind="primaryFormSubmit"],
+    button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover {
+        background: var(--grad) !important; color: #fff !important; border: none !important;
+    }
+    button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover { filter: brightness(1.12); }
+    button:disabled { opacity: 0.5; }
+    button:focus-visible { outline: 3px solid var(--b500) !important; outline-offset: 2px; }
+
+    /* النماذج والحقول */
+    [data-testid="stForm"], [data-testid="stExpander"] details {
+        background: #fff; border: 1px solid var(--b200); border-radius: 14px;
+    }
+    [data-testid="stForm"] { padding: 1.4rem; box-shadow: 0 12px 30px -22px rgba(10,36,80,0.4); }
+    [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+        background: var(--b50) !important; border-color: var(--b200) !important; border-radius: 10px;
+    }
+    [data-baseweb="input"] input, [data-baseweb="textarea"] textarea { background: transparent; }
+    [data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within { border-color: var(--b600) !important; }
+    [data-testid="stFileUploader"] section { background: var(--b50); border: 1px dashed var(--b500); border-radius: 12px; }
+    [data-baseweb="tag"] { background: var(--b700) !important; }
+
+    /* التنبيهات: كلها أزرق، والتمييز بالدرجة */
+    [data-testid="stAlert"] > div, [data-testid="stAlertContainer"] {
+        background: var(--b50) !important; color: var(--b900) !important;
+        border: 1px solid var(--b200); border-radius: 12px;
+    }
+    [data-testid="stAlert"] p, [data-testid="stAlert"] svg { color: inherit !important; }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {
+        background: var(--b100) !important; border: 1px solid var(--b600); border-right-width: 6px;
+    }
+    [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {
+        background: linear-gradient(135deg, var(--b950), var(--b800)) !important; color: #fff !important;
     }
 
-    /* تحسين التبويبات */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 0.5rem;
-        background: #e9eff7;
-        padding: 0.35rem;
-        border-radius: 12px;
+    /* إزالة خطوط الإطار الفاتحة وشريط Streamlit العلوي */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"],
+    [data-testid="stMainBlockContainer"], header[data-testid="stHeader"] {
+        border: none !important; outline: none !important; box-shadow: none !important;
     }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 9px;
-        padding: 0.45rem 1.1rem;
-        font-weight: 700;
-        color: #334155;
-    }
-    .stTabs [aria-selected="true"] {
-        background: #ffffff !important;
-        color: #0b2545 !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
+    [data-testid="stDecoration"], [data-testid="stAppDeployButton"],
+    section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stExpandSidebarButton"] { display: none !important; }
 
-    section[data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-left: 1px solid #e2e8f0;
+    /* لوحة الإعدادات */
+    [data-testid="stPopoverBody"] h3 { font-size: 1.1rem; color: var(--b800); padding: 0.2rem 0; }
+    [data-testid="stPopoverBody"] {
+        direction: rtl; text-align: right; min-width: min(380px, 92vw);
+        border: 1px solid var(--b200); border-radius: 16px;
+        box-shadow: 0 24px 50px -20px rgba(10,36,80,0.45);
     }
 
     .footer-note {
-        text-align: center;
-        color: #64748b;
-        font-size: 0.82rem;
-        padding: 1rem 0 0.5rem 0;
-        border-top: 1px solid #e2e8f0;
-        margin-top: 2rem;
+        text-align: center; color: var(--b800); font-size: 0.82rem;
+        padding-top: 1rem; border-top: 1px solid var(--b200); margin-top: 2rem;
+    }
+    .empty-state {
+        text-align: center; padding: 2rem 1rem; color: var(--b800);
+        background: var(--b50); border: 1px dashed var(--b300); border-radius: 12px;
+    }
+    .log-level-info, .log-level-warn, .log-level-error, .log-level-debug,
+    .log-decision-approved, .log-decision-rejected, .log-decision-edited {
+        display: inline-block; padding: 0.1rem 0.8rem; border-radius: 999px; font-weight: 600;
+    }
+    .log-level-info, .log-level-debug { background: var(--b50); color: var(--b700); }
+    .log-level-warn, .log-decision-edited { background: var(--b200); color: var(--b900); }
+    .log-level-error, .log-decision-rejected { background: var(--b950); color: #fff; }
+    .log-decision-approved { background: var(--b600); color: #fff; }
+
+    /* ===== الطبقة النهائية ===== */
+    .stApp {
+        background:
+            radial-gradient(900px 420px at 85% -5%, rgba(59,130,246,0.22), transparent 70%),
+            radial-gradient(700px 380px at 5% 10%, rgba(147,197,253,0.30), transparent 70%),
+            var(--page);
+    }
+    .hero-banner {
+        padding: 3.4rem 2rem 2.8rem; border: 1px solid rgba(147,197,253,0.35);
+        background:
+            url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201100%20300%27%20fill%3D%27none%27%20stroke%3D%27%23bfdbfe%27%20stroke-width%3D%272%27%3E%3Cpath%20opacity%3D%27.35%27%20d%3D%27M0%20255H330l18-30%2022%2055%2024-85%2024%2075%2016-15H650l18-30%2022%2055%2024-85%2024%2075%2016-15H1100%27/%3E%3Cg%20opacity%3D%27.22%27%3E%3Crect%20x%3D%2760%27%20y%3D%2755%27%20width%3D%27130%27%20height%3D%2752%27%20rx%3D%2726%27%20transform%3D%27rotate%28-32%20125%2081%29%27/%3E%3Cpath%20d%3D%27M125%2055v52%27%20transform%3D%27rotate%28-32%20125%2081%29%27/%3E%3Crect%20x%3D%27915%27%20y%3D%2780%27%20width%3D%27130%27%20height%3D%2752%27%20rx%3D%2726%27%20transform%3D%27rotate%2835%20980%20106%29%27/%3E%3Cpath%20d%3D%27M980%2080v52%27%20transform%3D%27rotate%2835%20980%20106%29%27/%3E%3Ccircle%20cx%3D%27235%27%20cy%3D%27160%27%20r%3D%2720%27/%3E%3Ccircle%20cx%3D%27870%27%20cy%3D%2745%27%20r%3D%2714%27/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat,
+            radial-gradient(ellipse at 50% -30%, rgba(96,165,250,0.55), transparent 65%),
+            linear-gradient(125deg, var(--b950) 0%, var(--b800) 55%, var(--b600) 100%);
+    }
+    .hero-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .hero-chips span {
+        color: #fff; font-size: 0.86rem; font-weight: 500; padding: 0.35rem 1rem; border-radius: 999px;
+        background: rgba(255,255,255,0.10); border: 1px solid rgba(191,219,254,0.35);
     }
 
-    .empty-state {
-        text-align: center;
-        padding: 2rem 1rem;
-        color: #64748b;
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
-        border-radius: 12px;
+    /* شريط الخطوات */
+    .st-key-steps {
+        background: rgba(255,255,255,0.85); border: 1px solid var(--b200); border-radius: 18px;
+        padding: 0.5rem; box-shadow: 0 16px 34px -24px rgba(10,36,80,0.5);
     }
-    .log-level-info  { color: #0284c7; font-weight: 700; }
-    .log-level-warn  { color: #d97706; font-weight: 700; }
-    .log-level-error { color: #dc2626; font-weight: 700; }
-    .log-level-debug { color: #64748b; font-weight: 600; }
-    .log-decision-approved { color: #1d5b9b; font-weight: 700; }
-    .log-decision-rejected { color: #dc2626; font-weight: 700; }
-    .log-decision-edited   { color: #d97706; font-weight: 700; }
+    .st-key-steps button { border-color: transparent !important; min-height: 3.2rem; border-radius: 12px; }
+
+    .section-title {
+        display: flex; align-items: center; gap: 0.7rem; background: none; border: none;
+        padding: 0; margin: 2rem 0 0.8rem; font-size: 1.3rem;
+    }
+    .section-title::before {
+        content: ""; width: 0.5rem; height: 1.7rem; border-radius: 99px;
+        background: linear-gradient(180deg, var(--b500), var(--b900));
+    }
+    .section-title::after {
+        content: ""; flex: 1; height: 1px; background: linear-gradient(270deg, var(--b200), transparent);
+    }
+    [data-testid="stCaptionContainer"] { text-align: right; width: 100%; }
+    [data-testid="stForm"] { border-radius: 20px; padding: 1.8rem; box-shadow: 0 30px 60px -38px rgba(10,36,80,0.55); }
+    .stButton button, .stFormSubmitButton button, .stDownloadButton button {
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+    button[kind="primary"], button[kind="primaryFormSubmit"] { box-shadow: 0 10px 22px -12px rgba(21,73,168,0.9); }
+    .stButton button:hover:enabled, .stFormSubmitButton button:hover:enabled { transform: translateY(-1px); }
+    .stFormSubmitButton button { min-width: 220px; }
+    .kpi-card { box-shadow: 0 18px 30px -20px rgba(10,36,80,0.7); }
+    @media (prefers-reduced-motion: reduce) { .stApp button { transition: none !important; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -272,6 +255,35 @@ if "confirm_clear_logs" not in st.session_state:
     st.session_state.confirm_clear_logs = False
 if "session_ui_logs" not in st.session_state:
     st.session_state.session_ui_logs = []
+
+
+def _sync_approved_entries() -> None:
+    """يحمّل الإدخالات المعتمدة من SQLite (تبقى بعد إعادة تشغيل التطبيق)."""
+    try:
+        import db as dbmod
+        db_path = os.environ.get("PHARMA_DB", "pharmaguard.db")
+        dbmod.init_db(db_path)
+        rows = dbmod.get_manual_review_queue(status="approved", limit=1000, path=db_path)
+    except Exception as exc:
+        st.warning(f"تعذر تحميل الإدخالات المعتمدة: {exc}")
+        return
+    hidden = st.session_state.setdefault("hidden_manual_ids", set())
+    known = {e.get("db_id") for e in st.session_state.manual_entries}
+    for row in reversed(rows):
+        if row["id"] in known or row["id"] in hidden:
+            continue
+        keys = ("item_name", "item_code", "active_ingredient", "strength", "dosage_form",
+                "quantity", "sales_quantity", "branch", "inventory_date")
+        entry = {k: row.get(k) for k in keys}
+        entry.update(data_confidence=row.get("confidence"), db_id=row["id"], review_status="approved")
+        st.session_state.manual_entries.append(entry)
+
+
+_sync_approved_entries()
+
+
+def _section(title: str) -> None:
+    st.markdown(f'<div class="section-title">{title}</div>', unsafe_allow_html=True)
 
 
 def _go_step(step_index: int) -> None:
@@ -377,10 +389,7 @@ def _load_session_step_logs() -> list[dict]:
 
 
 def render_logs_viewer() -> None:
-    st.markdown(
-        '<div class="section-box"><div class="section-title">📜 عارض السجلات</div>',
-        unsafe_allow_html=True,
-    )
+    _section("عارض السجلات")
     st.caption(
         "المصدر الأساسي: جدول decisions في SQLite (db.get_decisions). "
         "يُعرض أيضاً سجل خطوات الوكيل في الجلسة الحالية عند توفره."
@@ -414,7 +423,7 @@ def render_logs_viewer() -> None:
 
     b1, b2, b3, b4 = st.columns(4)
     with b1:
-        if st.button("🔄 تحديث", use_container_width=True, key="logs_refresh"):
+        if st.button("تحديث", use_container_width=True, key="logs_refresh"):
             st.rerun()
     with b2:
         export_fmt = st.selectbox(
@@ -424,9 +433,9 @@ def render_logs_viewer() -> None:
             label_visibility="collapsed",
         )
     with b3:
-        do_export = st.button("⬇️ تصدير المعروض", use_container_width=True, key="logs_export_btn")
+        do_export = st.button("تصدير المعروض", use_container_width=True, key="logs_export_btn")
     with b4:
-        if st.button("🗑 مسح عرض الجلسة", use_container_width=True, key="logs_clear_btn"):
+        if st.button("مسح عرض الجلسة", use_container_width=True, key="logs_clear_btn"):
             st.session_state.confirm_clear_logs = True
 
     if st.session_state.confirm_clear_logs:
@@ -599,7 +608,7 @@ def render_logs_viewer() -> None:
                 st.rerun()
         with nav_c:
             st.markdown(
-                f"<div style='text-align:center;color:#64748b;'>صفحة {page + 1} / {pages}</div>",
+                f"<div style='text-align:center;color:#1549a8;'>صفحة {page + 1} / {pages}</div>",
                 unsafe_allow_html=True,
             )
         with nav_r:
@@ -607,49 +616,50 @@ def render_logs_viewer() -> None:
                 st.session_state.logs_page = min(pages - 1, page + 1)
                 st.rerun()
 
-    st.markdown("</div>", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
 # الشريط الجانبي: الإعدادات
 # ---------------------------------------------------------------------------
-with st.sidebar:
-    st.markdown("### ⚙️ إعدادات الوكيل")
-    goal = st.text_area(
-        "الهدف",
-        value="اكشف النواقص واقترح بدائل مطابقة",
-        height=80,
-    )
-    threshold = st.number_input(
-        "الحد الأدنى لأيام التغطية",
-        min_value=1.0,
-        value=14.0,
-        step=1.0,
-    )
-    use_samples = st.checkbox(
-        "استخدام ملفات العيّنة الاصطناعية (اختبار تجريبي منفصل)",
-        value=False,
-        help="عند تفعيلها سيحلّل الوكيل ملفات العيّنة بدلاً من الإدخالات اليدوية؛ أطفئيها لاختبار دواء أدخلتيه بنفسك.",
-    )
+_, settings_col = st.columns([5, 1])
+with settings_col:
+    with st.popover("الإعدادات", icon=":material/settings:", use_container_width=True):
+        st.markdown("### إعدادات الوكيل")
+        goal = st.text_area(
+            "الهدف",
+            value="اكشف النواقص واقترح بدائل مطابقة",
+            height=80,
+        )
+        threshold = st.number_input(
+            "الحد الأدنى لأيام التغطية",
+            min_value=1.0,
+            value=14.0,
+            step=1.0,
+        )
+        use_samples = st.checkbox(
+            "استخدام ملفات العيّنة الاصطناعية (اختبار تجريبي منفصل)",
+            value=False,
+            help="عند تفعيلها سيحلّل الوكيل ملفات العيّنة بدلاً من الإدخالات اليدوية؛ أطفئيها لاختبار دواء أدخلتيه بنفسك.",
+        )
 
-    st.markdown("---")
-    st.markdown("### 📨 إعدادات Telegram")
-    chat_id_input = st.text_input(
-        "معرّف المحادثة (Chat ID)",
-        value=os.environ.get("TELEGRAM_CHAT_ID", ""),
-        help="أدخلي معرّف حسابك لإرسال الإشعارات.",
-    )
-    with st.expander("كيف أحصل على معرّف المحادثة؟"):
-        st.markdown(
-            """
+        st.divider()
+        st.markdown("### إعدادات Telegram")
+        chat_id_input = st.text_input(
+            "معرّف المحادثة (Chat ID)",
+            value=os.environ.get("TELEGRAM_CHAT_ID", ""),
+            help="أدخلي معرّف حسابك لإرسال الإشعارات.",
+        )
+        with st.expander("كيف أحصل على معرّف المحادثة؟"):
+            st.markdown(
+                """
 1. افتح بوت المشروع واضغط `/start`.
 2. افتح `@userinfobot` لمعرفة معرّف حسابك.
 3. انسخ الرقم والصقه في الحقل أعلاه.
-            """
-        )
-    bot_username = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")
-    if bot_username:
-        st.link_button("🚀 فتح بوت المشروع", f"https://t.me/{bot_username}", use_container_width=True)
+                """
+            )
+        bot_username = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")
+        if bot_username:
+            st.link_button("فتح بوت المشروع", f"https://t.me/{bot_username}", use_container_width=True)
 
 # ---------------------------------------------------------------------------
 # الترويسة الرئيسية (Hero Header)
@@ -658,10 +668,12 @@ st.markdown(
     """
     <div class="hero-banner">
         <div>
-            <h1 class="hero-title">💊 PharmaGuard-AR</h1>
+            <h1 class="hero-title">PharmaGuard-AR</h1>
             <div class="hero-subtitle">الوكيل الذكي لكشف النواقص الدوائية واقتراح البدائل المطابقة ببوابة أدلة وموافقة صيدلاني</div>
+            <div class="hero-chips">
+                <span>بوابة أدلة</span><span>لا إرسال قبل موافقة الصيدلاني</span><span>تقارير Excel وTelegram</span>
+            </div>
         </div>
-        <div class="hero-badge">🏆 RoboCraft 2.0.0 · فريق Capsoula</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -674,62 +686,33 @@ values = st.session_state.last_values or {}
 result_obj = values.get("result") or {}
 is_done = bool(result_obj.get("action") or result_obj.get("excel_path") or result_obj.get("telegram"))
 
-s1_cls = "done" if values or st.session_state.paused else "active"
-s2_cls = "done" if (st.session_state.paused or is_done) else ("active" if values else "")
-s3_cls = "done" if is_done else ("paused" if st.session_state.paused else "")
-s4_cls = "done" if is_done else ""
-
-st.markdown(
-    f"""
-    <div class="stepper">
-        <div class="step-card {s1_cls}">1. تجهيز البيانات</div>
-        <div class="step-card {s2_cls}">2. تحليل الوكيل وبوابة الأدلة</div>
-        <div class="step-card {s3_cls}">3. ⏸ موافقة الصيدلاني</div>
-        <div class="step-card {s4_cls}">4. Excel · Telegram · SQLite</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
 # ---------------------------------------------------------------------------
 # شريط التنقّل بين الخطوات
 # ---------------------------------------------------------------------------
-nav1, nav2, nav3, nav4 = st.columns(4)
-with nav1:
-    if st.button(
-        "📝 1. الإدخال اليدوي والمراجعة",
-        type="primary" if st.session_state.current_step == 0 else "secondary",
-        use_container_width=True,
-    ):
-        _go_step(0)
-with nav2:
-    if st.button(
-        "🚀 2. تشغيل الوكيل والنتائج",
-        type="primary" if st.session_state.current_step == 1 else "secondary",
-        use_container_width=True,
-    ):
-        _go_step(1)
-with nav3:
-    approval_label = "⏸ 3. بوابة الموافقة والتنفيذ" + (" (معلّق)" if st.session_state.paused else "")
-    if st.button(
-        approval_label,
-        type="primary" if st.session_state.current_step == 2 else "secondary",
-        use_container_width=True,
-    ):
-        _go_step(2)
-with nav4:
-    if st.button(
-        "📜 4. السجلات",
-        type="primary" if st.session_state.current_step == 3 else "secondary",
-        use_container_width=True,
-    ):
-        _go_step(3)
+step_labels = [
+    "1. الإدخال والمراجعة",
+    "2. تشغيل الوكيل",
+    "3. موافقة الصيدلاني" + (" (معلّق)" if st.session_state.paused else ""),
+    "4. السجلات",
+]
+step_done = [bool(values) or st.session_state.paused, st.session_state.paused or is_done, is_done, False]
+step_icons = [":material/edit_note:", ":material/play_circle:", ":material/verified_user:", ":material/history:"]
+for i, col in enumerate(st.container(key="steps").columns(4)):
+    with col:
+        if st.button(
+            step_labels[i] + (" ✓" if step_done[i] else ""),
+            key=f"nav_{i}",
+            icon=step_icons[i],
+            type="primary" if st.session_state.current_step == i else "secondary",
+            use_container_width=True,
+        ):
+            _go_step(i)
 
 # ===========================================================================
 # الخطوة 1: الإدخال اليدوي والمراجعة
 # ===========================================================================
 if st.session_state.current_step == 0:
-    st.markdown('<div class="section-box"><div class="section-title">➕ إضافة صنف يدوياً من الصيدلي</div>', unsafe_allow_html=True)
+    _section("إضافة صنف يدوياً من الصيدلي")
     st.caption("أدخل ما تعرفه فقط. الحقول الفارغة ستبقى «غير متوفرة» ولن تُحوّل إلى صفر.")
 
     c_qty, c_sales = st.columns(2)
@@ -769,7 +752,6 @@ if st.session_state.current_step == 0:
             horizontal=True,
         )
         submitted = st.form_submit_button("إضافة الإدخال", type="primary")
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if submitted:
         item_name = item_name.strip()
@@ -835,7 +817,7 @@ if st.session_state.current_step == 0:
     if pending_duplicate:
         old = pending_duplicate["duplicate"]
         entry = pending_duplicate["entry"]
-        st.warning("⚠️ يوجد إدخال سابق مطابق أو محتمل.")
+        st.warning("يوجد إدخال سابق مطابق أو محتمل.")
         st.write({"الإدخال السابق": old, "الإدخال الجديد": entry})
         dup1, dup2 = st.columns(2)
         with dup1:
@@ -850,11 +832,15 @@ if st.session_state.current_step == 0:
                         confidence=entry["data_confidence"],
                         details="updated from manual UI",
                         path=db_path,
+                        active_ingredient=entry["active_ingredient"],
+                        strength=entry["strength"],
+                        dosage_form=entry["dosage_form"],
                     )
-                    if entry not in st.session_state.manual_entries:
-                        entry["db_id"] = old["id"]
-                        entry["review_status"] = "pending"
-                        st.session_state.manual_entries.append(entry)
+                    entry["db_id"] = old["id"]
+                    entry["review_status"] = "pending"
+                    st.session_state.manual_entries = [
+                        e for e in st.session_state.manual_entries if e.get("db_id") != old["id"]
+                    ] + [entry]
                     st.session_state.pending_manual_duplicate = None
                     st.success("تم تحديث السجل السابق.")
                     st.rerun()
@@ -889,21 +875,24 @@ if st.session_state.current_step == 0:
                     st.error(f"تعذر حفظ الإدخال الجديد: {exc}")
 
     if st.session_state.manual_entries:
-        st.markdown('<div class="section-box"><div class="section-title">📋 الإدخالات المضافة في الجلسة</div>', unsafe_allow_html=True)
+        _section("الإدخالات المضافة في الجلسة")
         st.dataframe(pd.DataFrame(st.session_state.manual_entries), use_container_width=True, hide_index=True)
         clear_col1, clear_col2 = st.columns(2)
         with clear_col1:
             if st.button("حذف آخر إدخال"):
-                st.session_state.manual_entries.pop()
+                removed = st.session_state.manual_entries.pop()
+                st.session_state.setdefault("hidden_manual_ids", set()).add(removed.get("db_id"))
                 st.rerun()
         with clear_col2:
             if st.button("مسح الإدخالات اليدوية"):
+                st.session_state.setdefault("hidden_manual_ids", set()).update(
+                    e.get("db_id") for e in st.session_state.manual_entries
+                )
                 st.session_state.manual_entries = []
                 st.rerun()
-        st.markdown("</div>", unsafe_allow_html=True)
 
     # مراجعة الصيدلاني قبل الاعتماد
-    st.markdown('<div class="section-box"><div class="section-title">🔍 مراجعة الإدخالات قبل الاعتماد</div>', unsafe_allow_html=True)
+    _section("مراجعة الإدخالات قبل الاعتماد")
     try:
         import db as dbmod
         db_path = os.environ.get("PHARMA_DB", "pharmaguard.db")
@@ -926,7 +915,7 @@ if st.session_state.current_step == 0:
                     review_note = st.text_input("ملاحظة المراجعة", key=f"review_note_{item['id']}")
                     r1, r2, r3 = st.columns(3)
                     with r1:
-                        if st.button("✅ اعتماد الإدخال", key=f"approve_manual_{item['id']}", type="primary"):
+                        if st.button("اعتماد الإدخال", key=f"approve_manual_{item['id']}", type="primary"):
                             if not reviewer_name.strip():
                                 st.error("اسم المراجع إلزامي للاعتماد.")
                             else:
@@ -937,7 +926,7 @@ if st.session_state.current_step == 0:
                                 st.success("تم اعتماد الإدخال.")
                                 st.rerun()
                     with r2:
-                        if st.button("✏️ طلب تصحيح", key=f"correction_manual_{item['id']}"):
+                        if st.button("طلب تصحيح", key=f"correction_manual_{item['id']}"):
                             if not reviewer_name.strip():
                                 st.error("اسم المراجع إلزامي.")
                             else:
@@ -945,7 +934,7 @@ if st.session_state.current_step == 0:
                                 st.warning("الإدخال يحتاج تصحيحاً قبل الاعتماد.")
                                 st.rerun()
                     with r3:
-                        if st.button("❌ رفض الإدخال", key=f"reject_manual_{item['id']}"):
+                        if st.button("رفض الإدخال", key=f"reject_manual_{item['id']}"):
                             if not reviewer_name.strip():
                                 st.error("اسم المراجع إلزامي للرفض.")
                             else:
@@ -956,7 +945,6 @@ if st.session_state.current_step == 0:
             st.caption("لا توجد إدخالات يدوية بانتظار المراجعة.")
     except Exception as exc:
         st.caption(f"تعذر تحميل قائمة المراجعة: {exc}")
-    st.markdown("</div>", unsafe_allow_html=True)
 
     # زر التنقل للخطوة التالية
     st.markdown("---")
@@ -969,7 +957,7 @@ if st.session_state.current_step == 0:
 # الخطوة 2: تشغيل الوكيل والنتائج
 # ===========================================================================
 elif st.session_state.current_step == 1:
-    st.markdown('<div class="section-box"><div class="section-title">📂 1. مصادر البيانات</div>', unsafe_allow_html=True)
+    _section("1. مصادر البيانات")
     uploaded_stock = None
     uploaded_sales = None
     uploaded_notes = None
@@ -994,12 +982,11 @@ elif st.session_state.current_step == 1:
         sample_notes = ROOT / "data" / "pharmacy_notes.txt"
 
     run_btn = st.button(
-        "▶ تشغيل الوكيل حتى نقطة الموافقة",
+        "تشغيل الوكيل حتى نقطة الموافقة",
         type="primary",
         disabled=st.session_state.paused,
         use_container_width=True,
     )
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if run_btn:
         inventory_paths = []
@@ -1085,7 +1072,7 @@ elif st.session_state.current_step == 1:
                         if node == "__interrupt__":
                             log.append("6. ⏸ توقف بانتظار موافقة الصيدلاني")
                         else:
-                            log.append("✅ " + STEP_AR.get(node, node))
+                            log.append("" + STEP_AR.get(node, node))
                         box.write(log[-1])
                 st.session_state.step_log = log
             except Exception as e:
@@ -1133,7 +1120,7 @@ elif st.session_state.current_step == 1:
                     <div class="kpi-label">نواقص فعلية</div>
                     <div class="kpi-value">{len(real_shortages)}</div>
                 </div>
-                <div class="kpi-card">
+                <div class="kpi-card alt">
                     <div class="kpi-label">نتائج البدائل</div>
                     <div class="kpi-value">{len(alts)}</div>
                 </div>
@@ -1145,18 +1132,18 @@ elif st.session_state.current_step == 1:
         gate = (values.get("result") or {}).get("evidence_gate")
         msg = (values.get("result") or {}).get("message", "")
         if gate:
-            st.info(f"🛡️ **بوابة الأدلة ({gate}):** {msg}")
+            st.info(f"**بوابة الأدلة ({gate}):** {msg}")
 
         # تفاصيل التشغيل والخطة
         col_log, col_plan = st.columns(2)
         with col_log:
-            with st.expander("📋 سجل خطوات الوكيل", expanded=False):
+            with st.expander("سجل خطوات الوكيل", expanded=False):
                 for line in st.session_state.get("step_log", []):
                     st.write(line)
         with col_plan:
             plan = values.get("plan") or {}
             if plan:
-                with st.expander("🧠 خطة الوكيل المستخرجة من الهدف", expanded=False):
+                with st.expander("خطة الوكيل المستخرجة من الهدف", expanded=False):
                     for number, step in enumerate(plan.get("steps", []), 1):
                         st.write(f"{number}. {step}")
                     for note in plan.get("notes", []):
@@ -1168,17 +1155,16 @@ elif st.session_state.current_step == 1:
         # جدول النواقص
         shortages = values.get("shortages") or []
         if shortages:
-            st.markdown('<div class="section-box"><div class="section-title">⚠️ الأصناف الناقصة / تحتاج مراجعة</div>', unsafe_allow_html=True)
+            _section("الأصناف الناقصة / تحتاج مراجعة")
             df_s = pd.DataFrame(shortages)
             df_s = df_s.sort_values(["below_threshold", "coverage_days"], ascending=[False, True])
             show_cols = [c for c in ["original_name", "generic_name", "strength", "dosage_form",
                                       "quantity", "coverage_days", "below_threshold", "match_status", "review_reason"] if c in df_s.columns]
             st.dataframe(df_s[show_cols] if show_cols else df_s, use_container_width=True, hide_index=True)
-            st.markdown("</div>", unsafe_allow_html=True)
 
         # حزم القرار (البدائل + الأدلة)
         if alts:
-            st.markdown('<div class="section-box"><div class="section-title">💊 حزم القرار (البدائل + الأدلة)</div>', unsafe_allow_html=True)
+            _section("حزم القرار (البدائل + الأدلة)")
             low = {x.get("original_name") for x in values.get("shortages") or [] if x.get("below_threshold")}
             alts_sorted = sorted(alts, key=lambda a: (a.get("original_name") not in low, not a.get("candidates")))
             for i, item in enumerate(alts_sorted[:60]):
@@ -1193,9 +1179,9 @@ elif st.session_state.current_step == 1:
                             st.markdown(
                                 f"""
                                 <div class="alt-card">
-                                    <strong>{c.get('commercial_name')}</strong> &nbsp;|&nbsp;
-                                    {c.get('generic_name')} {c.get('strength')} {c.get('dosage_form')} &nbsp;|&nbsp;
-                                    <strong>المخزون:</strong> {c.get('stock_status')} ({c.get('stock_quantity')})
+                                    <strong>{escape(str(c.get('commercial_name')))}</strong> &nbsp;|&nbsp;
+                                    {escape(str(c.get('generic_name')))} {escape(str(c.get('strength')))} {escape(str(c.get('dosage_form')))} &nbsp;|&nbsp;
+                                    <strong>المخزون:</strong> {escape(str(c.get('stock_status')))} ({escape(str(c.get('stock_quantity')))})
                                 </div>
                                 """,
                                 unsafe_allow_html=True,
@@ -1204,18 +1190,17 @@ elif st.session_state.current_step == 1:
                                 st.caption(f"↳ دليل: {e.get('source')} — {e.get('detail', e.get('note', ''))}")
                     else:
                         st.warning("لا يوجد بديل مطابق أو يحتاج مراجعة صيدلاني.")
-            st.markdown("</div>", unsafe_allow_html=True)
 
         # ملاحظات وصفوف معزولة
         c_n, c_r = st.columns(2)
         with c_n:
             if values.get("notes"):
-                with st.expander(f"📝 ملاحظات مستخرجة ({len(values['notes'])})"):
+                with st.expander(f"ملاحظات مستخرجة ({len(values['notes'])})"):
                     st.dataframe([{"السطر": n.get("line_no"), "النص": n.get("text")} for n in values["notes"]], use_container_width=True, hide_index=True)
         with c_r:
             rejected = values.get("rejected_rows") or []
             if rejected:
-                with st.expander(f"🚫 صفوف معزولة ({len(rejected)})"):
+                with st.expander(f"صفوف معزولة ({len(rejected)})"):
                     st.dataframe(pd.DataFrame(rejected).head(50), use_container_width=True, hide_index=True)
 
     # أزرار التنقل بين الخطوات
@@ -1233,7 +1218,7 @@ elif st.session_state.current_step == 1:
 # ===========================================================================
 elif st.session_state.current_step == 2:
     if st.session_state.paused:
-        st.markdown('<div class="section-box"><div class="section-title">⏸ موافقة الصيدلاني (توقف حقيقي Interrupt)</div>', unsafe_allow_html=True)
+        _section("موافقة الصيدلاني (توقف حقيقي Interrupt)")
         st.warning("لن يُرسل أي إشعار أو يُنشأ طلب قبل قرارك الصريح واسم الموافق.")
 
         col_u1, col_u2 = st.columns(2)
@@ -1258,18 +1243,28 @@ elif st.session_state.current_step == 2:
             "القرار النهائي",
             options=["approved", "rejected", "edited"],
             format_func=lambda x: {
-                "approved": "✅ موافق",
-                "rejected": "❌ رفض",
-                "edited": "✏️ حفظ التعديل والمراجعة مجدداً",
+                "approved": "موافق",
+                "rejected": "رفض",
+                "edited": "حفظ التعديل والمراجعة مجدداً",
             }.get(x, x),
             horizontal=True,
         )
+
+        rejection_reason = ""
+        if decision == "rejected":
+            rejection_reason = st.text_area(
+                "سبب الرفض (إلزامي)",
+                placeholder="مثال: السعر مرتفع، البديل غير متوفر، أو بيانات الدليل غير كافية",
+                key="rejection_reason",
+            )
 
         col_a, col_b = st.columns(2)
         with col_a:
             if st.button("تأكيد القرار ومتابعة", type="primary", use_container_width=True):
                 if decision == "approved" and not (approver or "").strip():
                     st.error("الموافقة تتطلب اسم الصيدلاني.")
+                elif decision == "rejected" and not (rejection_reason or "").strip():
+                    st.error("سبب الرفض إلزامي عند رفض الطلب.")
                 else:
                     graph = st.session_state.graph
                     config = st.session_state.config
@@ -1278,6 +1273,7 @@ elif st.session_state.current_step == 2:
                         "approver": (approver or "").strip(),
                         "chat_id": (chat_id_final or "").strip(),
                         "excluded": excluded,
+                        "rejection_reason": (rejection_reason or "").strip(),
                     }
                     with st.spinner("تنفيذ الإجراء (Excel + Telegram + SQLite)..."):
                         try:
@@ -1289,7 +1285,10 @@ elif st.session_state.current_step == 2:
                                 "INFO",
                                 f"تنفيذ قرار: {decision}",
                                 "ui",
-                                {"approver": (approver or "").strip()},
+                                {
+                                    "approver": (approver or "").strip(),
+                                    "rejection_reason": (rejection_reason or "").strip() or None,
+                                },
                             )
                             st.success("تم تنفيذ القرار بنجاح.")
                             st.rerun()
@@ -1302,17 +1301,16 @@ elif st.session_state.current_step == 2:
                 st.session_state.graph = None
                 st.session_state.last_values = {}
                 st.rerun()
-        st.markdown("</div>", unsafe_allow_html=True)
     elif not is_done:
         st.info("شغّل الوكيل من الخطوة الثانية لتفعيل بوابة الموافقة البشرية.")
 
     if is_done:
-        st.markdown('<div class="section-box"><div class="section-title">📊 نتيجة التنفيذ والتقارير</div>', unsafe_allow_html=True)
+        _section("نتيجة التنفيذ والتقارير")
         excel = result_obj.get("excel_path")
         if excel and Path(excel).exists():
             with open(excel, "rb") as f:
                 st.download_button(
-                    "📥 تحميل ملف طلب البدائل (Excel)",
+                    "تحميل ملف طلب البدائل (Excel)",
                     f,
                     file_name="request_alternatives.xlsx",
                     type="primary",
@@ -1320,7 +1318,6 @@ elif st.session_state.current_step == 2:
                 )
         with st.expander("عرض تفاصيل الاستجابة (JSON)", expanded=True):
             st.json({k: v for k, v in result_obj.items() if k not in ("alternatives",)})
-        st.markdown("</div>", unsafe_allow_html=True)
 
     # زر العودة للخطوة السابقة
     st.markdown("---")
