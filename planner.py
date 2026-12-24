@@ -1,4 +1,3 @@
-"""planner.py - تقسيم هدف الصيدلاني إلى خطة تنفيذ (قواعد واضحة، بدون نموذج لغوي)."""
 from __future__ import annotations
 
 import re
@@ -13,10 +12,14 @@ def make_plan(goal: str, threshold_days: float | None = None) -> dict:
     threshold = float(threshold_days or DEFAULT_THRESHOLD)
     notes = []
 
-    match = re.search(r"(?:أقل من|اقل من|خلال|تحت|less than|under|within)\s*(\d+)?\s*(يومين|أسبوعين|اسبوعين|أسبوع|اسبوع|أيام|ايام|يوم|days?|weeks?)", text, re.I)
+    match = re.search(r"(?:أقل من|اقل من|خلال|تحت|less than|under|within)\s*(\d+)?\s*(شهرين|شهر|month|يومين|أسبوعين|اسبوعين|أسبوع|اسبوع|أيام|ايام|يوم|days?|weeks?)", text, re.I)
     if match:
         number, unit = match.group(1), match.group(2).lower()
-        if unit == "يومين":
+        if unit == "شهرين":
+            days = 60
+        elif unit in ("شهر", "month"):
+            days = 30 * int(number or 1)
+        elif unit == "يومين":
             days = 2
         elif unit in ("أسبوعين", "اسبوعين"):
             days = 14
@@ -27,7 +30,7 @@ def make_plan(goal: str, threshold_days: float | None = None) -> dict:
         threshold = float(days)
         notes.append(f"حد التغطية من الهدف: أقل من {days} يوم")
 
-    only_out = bool(re.search(r"(النافد|المنتهي من المخزون|نفدت|نفد\b|رصيدها صفر|out of stock)", text, re.I))
+    only_out = bool(re.search(r"(النافد|المنتهي من المخزون|(?<![\u0621-\u064A])نفدت?\b|رصيدها صفر|out of stock)", text, re.I))
     if only_out:
         notes.append("الاقتصار على الأصناف النافدة (رصيد صفر)")
 
