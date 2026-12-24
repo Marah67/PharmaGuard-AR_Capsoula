@@ -1,8 +1,4 @@
-"""
-ingest.py — قراءة ملفات المخزون/المبيعات وتنظيفها (أ + أدوات د)
 
-يستخدم ingest_extras: أرقام عربية، تواريخ، قراءة آمنة، عزل الصفوف الناقصة، ملاحظات.
-"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -72,13 +68,24 @@ def _normalize_inventory_df(df: pd.DataFrame, source: str) -> tuple[list[dict], 
     clean_df, rejected_df = split_incomplete(df, required)
 
     clean_rows: list[dict[str, Any]] = []
+    negative_rows: list[dict[str, Any]] = []
     for _, r in clean_df.iterrows():
         name = str(r.get(name_col, "")).strip()
         if is_blank(name):
             continue
+        qty = parse_number(r.get(qty_col)) if qty_col else None
+        if qty is not None and qty < 0:
+            negative_rows.append({
+                "raw": {k: str(v) for k, v in r.items()},
+                "reject_reason": "كمية سالبة",
+                "source_file": source,
+            })
+            continue
+        if qty_col and qty is None:
+            warnings.append(f"كمية غير صالحة للصنف «{name}»: أدخل رقماً صحيحاً.")
         row = {
             "item_name": name,
-            "quantity": parse_number(r.get(qty_col)) if qty_col else None,
+            "quantity": qty,
             "item_code": str(r.get(code_col, "")).strip() if code_col else None,
             "inventory_date": parse_date(r.get(date_col)).isoformat() if date_col and parse_date(r.get(date_col)) else None,
             "source_file": source,
@@ -93,7 +100,7 @@ def _normalize_inventory_df(df: pd.DataFrame, source: str) -> tuple[list[dict], 
             "source_file": source,
         })
 
-    return clean_rows, rejected_rows, warnings
+    return clean_rows, rejected_rows + negative_rows, warnings
 
 
 def ingest_files(
@@ -180,7 +187,16 @@ def ingest_node(state: dict) -> dict:
     result = ingest_files(paths, sales, notes)
 
     # دمج الإدخالات اليدوية من واجهة الصيدلاني دون تحويل القيم الناقصة إلى صفر.
-    manual_inventory = state.get("manual_inventory_rows") or []
+    # إذا تكرر الدواء نفسه (نفس الاسم والرمز والفرع) يُعتمد الإدخال الأحدث فقط.
+    unique_manual: dict[tuple, dict] = {}
+    for row in state.get("manual_inventory_rows") or []:
+        if isinstance(row, dict):
+            key = tuple(
+                " ".join(str(row.get(k) or "").split()).upper()
+                for k in ("item_name", "item_code", "branch")
+            )
+            unique_manual[key] = row
+    manual_inventory = list(unique_manual.values())
     for row in manual_inventory:
         if not isinstance(row, dict):
             continue
@@ -188,6 +204,16 @@ def ingest_node(state: dict) -> dict:
         if not name:
             continue
         quantity = row.get("quantity")
+        if quantity is not None:
+            number = parse_number(quantity)
+            if number is None or number < 0:
+                result["rejected_rows"].append({
+                    "raw": {k: str(v) for k, v in row.items()},
+                    "reject_reason": "كمية سالبة أو غير صالحة",
+                    "source_file": "manual_entry",
+                })
+                continue
+            quantity = number
         result["clean_rows"].append({
             "item_name": name,
             "quantity": quantity,
