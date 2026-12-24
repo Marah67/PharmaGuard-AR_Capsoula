@@ -1,30 +1,4 @@
-"""
-normalize.py
-PharmaGuard-AR | Step 2: Normalize commercial medicine names.
 
-Purpose
--------
-Match a pharmacy's commercial medicine name against the Egyptian open drug
-database, then return the available active ingredient, strength, dosage form,
-a transparent matching score, and whether pharmacist review is required.
-
-Expected database:
-    data/egyptian_drugs_clean.csv
-
-Expected input:
-    A list of dictionaries (or a pandas DataFrame) produced by ingest.py.
-    The medicine-name column may be one of:
-    product_name, drug_name, item_name, commercial_name, name, اسم الصنف.
-
-Important safety notes
-----------------------
-* This is a name-matching/data-normalization component, not a clinical decision
-  system and not a substitute for pharmacist verification.
-* The confidence value is a heuristic string-similarity score, not a
-  medically validated probability.
-* Low-confidence or ambiguous matches are sent for pharmacist review.
-* This file does not recommend a therapeutic substitute.
-"""
 
 from __future__ import annotations
 
@@ -317,6 +291,34 @@ def _search_database(
     return best_row, float(best_score), float(second_score)
 
 
+def _verify_identity(
+    query: str, ingredient: str, strength: str, form: str, db: pd.DataFrame
+) -> pd.Series | None:
+    """Return the database row that proves a manually typed identity, if any."""
+    from alternatives import _canonical_form, _split_ingredients
+
+    wanted = _split_ingredients(ingredient)
+    strength_key = _strength_key(strength)
+    if not query or not wanted or not strength_key:
+        return None
+
+    names = db[["_name_en_norm", "_name_ar_norm"]]
+    mask = (
+        (names["_name_en_norm"] == query)
+        | (names["_name_ar_norm"] == query)
+        | names["_name_en_norm"].str.startswith(query + " ")
+        | names["_name_ar_norm"].str.startswith(query + " ")
+    )
+    for _, row in db[mask].iterrows():
+        if (
+            _split_ingredients(row.get("ingredients", "")) == wanted
+            and _strength_key(row.get("strength_guess", "")) == strength_key
+            and _canonical_form(row.get("form_guess", "")) == _canonical_form(form)
+        ):
+            return row
+    return None
+
+
 # ---------------------------------------------------------------------------
 # Main logic
 # ---------------------------------------------------------------------------
@@ -372,7 +374,10 @@ def normalize_one(
             "manufacturer": None,
             "database_strength": manual_strength,
         })
-        if data_confidence == "confirmed":
+        proof = _verify_identity(query, manual_ingredient, manual_strength, manual_form, db)
+        if data_confidence == "confirmed" and proof is not None:
+            result["matched_commercial_name"] = proof.get("commercial_name_en") or original_name
+            result["manufacturer"] = proof.get("manufacturer") or None
             result["match_status"] = "matched"
             result["needs_pharmacist"] = False
             result["confidence"] = 1.0
@@ -382,7 +387,9 @@ def normalize_one(
             result["needs_pharmacist"] = True
             result["confidence"] = 0.6
             result["review_reason"] = (
-                "Manual entry is estimated or unknown; pharmacist verification is required."
+                "الاسم أو المادة أو التركيز أو الشكل لا يطابق قاعدة الأدوية؛ يلزم تحقق الصيدلاني."
+                if data_confidence == "confirmed"
+                else "الإدخال تقديري أو غير معروف؛ يلزم تحقق الصيدلاني."
             )
         return result
 
