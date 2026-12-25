@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import os
 import sys
@@ -227,6 +228,19 @@ st.markdown(
     .stFormSubmitButton button { min-width: 220px; }
     .kpi-card { box-shadow: 0 18px 30px -20px rgba(10,36,80,0.7); }
     @media (prefers-reduced-motion: reduce) { .stApp button { transition: none !important; } }
+
+    .rej-banner { display:flex; flex-direction:column; gap:4px; background:linear-gradient(135deg,#0a2450,#1d63d8);
+        color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:12px; }
+    .rej-banner b, .rej-banner span { color:#fff; }
+    .rej-card { background:#fff; border:1px solid #bfdbfe; border-right:6px solid #1549a8; border-radius:14px;
+        padding:14px 18px; margin-bottom:12px; box-shadow:0 4px 14px rgba(10,36,80,.08); color:#06172e; }
+    .rej-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    .rej-badge { background:#dbeafe; color:#0f357a; border-radius:999px; padding:2px 12px; font-size:.8rem; font-weight:700; }
+    .rej-title { font-weight:700; color:#0a2450; }
+    .rej-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:10px; }
+    .rej-label { display:block; font-size:.75rem; color:#1549a8; }
+    .rej-value { display:block; font-size:.92rem; overflow-wrap:anywhere; }
+    .rej-reason { background:#eff6ff; border-radius:10px; padding:8px 12px; overflow-wrap:anywhere; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -386,6 +400,256 @@ def _load_session_step_logs() -> list[dict]:
             "raw": {"line": line},
         })
     return rows
+
+
+def _parse_decision_details(details) -> dict:
+    """يفكّك details إلى حقول واضحة: reason, alternative, status, note."""
+    out = {
+        "reason": "",
+        "alternative": "",
+        "status": "",
+        "note": "",
+        "raw": str(details or "").strip(),
+    }
+    if details is None:
+        return out
+    text = str(details).strip()
+    if not text:
+        return out
+
+    marker = "سبب الرفض:"
+    if marker in text:
+        out["reason"] = text.split(marker, 1)[1].strip()
+        out["note"] = text
+        return out
+
+    if text.startswith("{") or text.startswith("["):
+        try:
+            data = json.loads(text)
+            if isinstance(data, dict):
+                out["alternative"] = str(
+                    data.get("alternative")
+                    or data.get("commercial_name")
+                    or data.get("alt")
+                    or ""
+                ).strip()
+                out["status"] = str(data.get("status") or "").strip()
+                out["note"] = str(data.get("note") or "").strip()
+                out["reason"] = str(
+                    data.get("rejection_reason")
+                    or data.get("reason")
+                    or data.get("note")
+                    or ""
+                ).strip()
+                return out
+        except Exception:
+            pass
+
+    out["reason"] = text
+    out["note"] = text
+    return out
+
+
+def _current_proposal_map(values: dict) -> dict[str, dict]:
+    """
+    خريطة الاسم (lower) → معلومات الاقتراح الحالي في هذه الجلسة:
+    original_name, current_alternatives (قائمة أسماء), generic, strength, form
+    """
+    mapping: dict[str, dict] = {}
+
+    for item in values.get("alternatives") or []:
+        orig = str(item.get("original_name") or "").strip()
+        if not orig:
+            continue
+        cands = item.get("candidates") or []
+        alt_names = [
+            str(c.get("commercial_name") or "").strip()
+            for c in cands
+            if str(c.get("commercial_name") or "").strip()
+        ]
+        info = {
+            "original_name": orig,
+            "current_alternatives": alt_names,
+            "generic_name": item.get("generic_name") or "",
+            "strength": item.get("strength") or "",
+            "dosage_form": item.get("dosage_form") or "",
+            "status": item.get("status") or "",
+        }
+        mapping[orig.lower()] = info
+        for a in alt_names:
+            mapping[a.lower()] = {**info, "matched_as": "alternative", "matched_alt": a}
+
+    for s in values.get("shortages") or []:
+        if not s.get("below_threshold"):
+            continue
+        orig = str(s.get("original_name") or "").strip()
+        if not orig:
+            continue
+        if orig.lower() not in mapping:
+            mapping[orig.lower()] = {
+                "original_name": orig,
+                "current_alternatives": [],
+                "generic_name": s.get("generic_name") or "",
+                "strength": s.get("strength") or "",
+                "dosage_form": s.get("dosage_form") or "",
+                "status": "",
+            }
+    return mapping
+
+
+def _previous_rejections_for_current_order(values: dict) -> list[dict]:
+    """
+    يبحث في سجل decisions عن رفض سابق يخص أصناف/بدائل الطلب الحالي.
+    يُرجع قائمة مفصّلة لعرض «شو انرفض بالضبط».
+    """
+    proposal_map = _current_proposal_map(values or {})
+    names = set(proposal_map.keys())
+    if not names:
+        return []
+
+    try:
+        import db as dbmod
+        db_path = os.environ.get("PHARMA_DB", "pharmaguard.db")
+        dbmod.init_db(db_path)
+        rows = dbmod.get_decisions(limit=500, path=db_path)
+    except Exception:
+        return []
+
+    found: list[dict] = []
+    seen: set[tuple] = set()
+
+    for r in rows:
+        if str(r.get("decision") or "").lower() != "rejected":
+            continue
+
+        item_name = str(r.get("item_name") or "").strip()
+        parsed = _parse_decision_details(r.get("details"))
+        details_l = (parsed["raw"] + " " + item_name).lower()
+        item_l = item_name.lower()
+
+        # نوع الرفض ومستوى التطابق
+        scope = "item"  # item | alternative | whole_order
+        matched_key = None
+        rejected_what = item_name or "—"
+        rejected_alternative = parsed.get("alternative") or ""
+
+        if item_name == "(كل الطلب)":
+            scope = "whole_order"
+            matched_key = "(كل الطلب)"
+            rejected_what = "الطلب كاملاً (كل الأصناف الناقصة في ذلك الوقت)"
+        elif item_l in names:
+            matched_key = item_l
+            # إذا كان الاسم المسجّل هو بديل تجاري وليس الصنف الأصلي
+            info = proposal_map.get(item_l) or {}
+            if info.get("matched_as") == "alternative":
+                scope = "alternative"
+                rejected_what = item_name
+                rejected_alternative = item_name
+            else:
+                scope = "item"
+                rejected_what = item_name
+                if not rejected_alternative and info.get("current_alternatives"):
+                    # لا نفترض؛ نترك فارغ إن ما انحفظ البديل وقت الرفض
+                    pass
+        else:
+            for n in names:
+                if n and n in details_l:
+                    matched_key = n
+                    info = proposal_map.get(n) or {}
+                    if info.get("matched_as") == "alternative":
+                        scope = "alternative"
+                        rejected_what = info.get("matched_alt") or n
+                        rejected_alternative = rejected_what
+                    else:
+                        scope = "item"
+                        rejected_what = info.get("original_name") or n
+                    break
+
+        if not matched_key:
+            continue
+
+        key = (matched_key, str(r.get("ts_utc") or ""), str(r.get("id") or ""))
+        if key in seen:
+            continue
+        seen.add(key)
+
+        info = proposal_map.get(matched_key) if matched_key != "(كل الطلب)" else {}
+        current_alts = (info or {}).get("current_alternatives") or []
+
+        found.append({
+            "scope": scope,
+            "rejected_what": rejected_what,
+            "rejected_alternative": rejected_alternative,
+            "original_name": (info or {}).get("original_name") or (
+                rejected_what if scope == "item" else ""
+            ),
+            "current_alternatives": current_alts,
+            "generic_name": (info or {}).get("generic_name") or "",
+            "strength": (info or {}).get("strength") or "",
+            "dosage_form": (info or {}).get("dosage_form") or "",
+            "approver": r.get("approver") or "—",
+            "ts": r.get("ts_utc") or "",
+            "reason": parsed.get("reason") or "—",
+            "status_at_time": parsed.get("status") or "",
+            "details_raw": parsed.get("raw") or "",
+            "decision_id": r.get("id"),
+        })
+
+    return found
+
+
+def _rejection_card(p: dict) -> str:
+    """بطاقة HTML لرفض سابق واحد (كل النصوص مُهرَّبة)."""
+    e = lambda v: html.escape(str(v or "—")).replace("\n", " ")
+    scope = p.get("scope")
+    badge = {"item": "صنف ناقص", "alternative": "بديل مقترح", "whole_order": "طلب كامل"}.get(scope, scope)
+    title = "طلب سابق رُفض كاملاً" if scope == "whole_order" else p.get("rejected_what")
+    fields = []
+    identity = " ".join(str(p.get(k) or "") for k in ("generic_name", "strength", "dosage_form")).strip()
+    if identity:
+        fields.append(("المادة / التركيز / الشكل", identity))
+    if p.get("rejected_alternative"):
+        fields.append(("البديل المرفوض", p["rejected_alternative"]))
+    if p.get("current_alternatives"):
+        alts = p["current_alternatives"]
+        more = f" (+{len(alts) - 3})" if len(alts) > 3 else ""
+        fields.append(("المقترح الآن", "، ".join(alts[:3]) + more))
+    fields += [("الرافض", p.get("approver")), ("التاريخ (UTC)", str(p.get("ts") or "").replace("T", " ")[:16])]
+    grid = "".join(
+        f'<div><span class="rej-label">{e(k)}</span><span class="rej-value">{e(v)}</span></div>'
+        for k, v in fields
+    )
+    return (
+        f'<div class="rej-card" dir="rtl"><div class="rej-head"><span class="rej-badge">{e(badge)}</span>'
+        f'<span class="rej-title">{e(title)}</span></div><div class="rej-grid">{grid}</div>'
+        f'<div class="rej-reason"><span class="rej-label">سبب الرفض</span>{e(p.get("reason"))}</div></div>'
+    )
+
+
+def _render_previous_rejection_alerts(values: dict) -> None:
+    """تنبيه بطاقات بألوان الواجهة عند وجود رفض سابق."""
+    prev = _previous_rejections_for_current_order(values or {})
+    if not prev:
+        return
+
+    _section("سجل الرفض السابق")
+    exact = sum(p["scope"] != "whole_order" for p in prev)
+    whole = len(prev) - exact
+    parts = []
+    if exact:
+        parts.append(f"{exact} رفض يخص أصنافاً أو بدائل في هذا الطلب")
+    if whole:
+        parts.append(f"{whole} رفض لطلبات كاملة سابقة (قد تختلف أصنافها)")
+    st.markdown(
+        f'<div class="rej-banner" dir="rtl"><b>انتبه قبل اتخاذ القرار</b><span>{" · ".join(parts)}</span></div>',
+        unsafe_allow_html=True,
+    )
+    # الرفض المطابق للأصناف أولاً
+    ordered = sorted(prev, key=lambda p: p["scope"] == "whole_order")
+    st.markdown("".join(map(_rejection_card, ordered[:3])), unsafe_allow_html=True)
+    if len(ordered) > 3:
+        with st.expander(f"عرض رفوضات أقدم ({len(ordered[3:15])})"):
+            st.markdown("".join(map(_rejection_card, ordered[3:15])), unsafe_allow_html=True)
 
 
 def render_logs_viewer() -> None:
@@ -1186,6 +1450,9 @@ elif st.session_state.current_step == 1:
                                 """,
                                 unsafe_allow_html=True,
                             )
+                            radar = c.get("cascade_shortage_radar") or {}
+                            if radar.get("status") == "cascade_risk":
+                                st.warning(radar.get("warning"))
                             for e in (c.get("evidence") or [])[:4]:
                                 st.caption(f"↳ دليل: {e.get('source')} — {e.get('detail', e.get('note', ''))}")
                     else:
@@ -1233,6 +1500,10 @@ elif st.session_state.current_step == 2:
 
         order_names = [x.get("original_name") for x in values.get("shortages") or [] if x.get("below_threshold")]
         st.write(f"سيتضمن الطلب **{len(order_names)}** صنفاً ناقصاً.")
+
+        # ميزة: تنبيه الصيدلاني إن وُجد رفض سابق لنفس الأصناف/البدائل
+        _render_previous_rejection_alerts(values)
+
         excluded = st.multiselect(
             "تعديل: استبعد أصنافاً من الطلب",
             options=list(dict.fromkeys(order_names)),
@@ -1249,6 +1520,7 @@ elif st.session_state.current_step == 2:
             }.get(x, x),
             horizontal=True,
         )
+
 
         rejection_reason = ""
         if decision == "rejected":
