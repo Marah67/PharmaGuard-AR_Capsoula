@@ -1,14 +1,4 @@
-"""
-notify.py  —  الإجراء الخارجي الحقيقي: Telegram + ملف Excel (ج + د)
 
-القواعد:
-  * لا يُرسل شيء قبل "موافق": dispatch_approved_action ترمي NotApproved إذا لم تُمرَّر الموافقة واسم الموافق.
-  * التوكن من متغير البيئة TELEGRAM_BOT_TOKEN أو Streamlit Secrets فقط، لا يُكتب بالكود ولا يظهر بالأخطاء.
-  * chat_id يدخله المحكّم بنفسه في الواجهة.
-  * عند انقطاع الإنترنت أو تعطل Telegram: يُحفظ الطلب محلياً (outbox/outbox.jsonl) مع رسالة واضحة. الخطة البديلة.
-
-اختبار سريع (يرسل رسالة حقيقية):  python notify.py --selftest <CHAT_ID>
-"""
 import argparse
 import json
 import os
@@ -137,6 +127,8 @@ def build_message_ar(rows, approver):
         line = f"• {r.get('item', '؟')} — تغطية {days_txt} — {STATUS_AR.get(r.get('status'), r.get('status', '—'))}"
         if r.get("alternative"):
             line += f" ← {r['alternative']}"
+        if r.get("cascade_warning"):
+            line += f" — {r['cascade_warning']}"
         lines.append(line)
     lines += ["", "ملاحظة: هذه قائمة طلب مخزون فقط، ولا تتضمن أي توصية علاجية أو جرعات."]
     text = "\n".join(lines)
@@ -153,7 +145,8 @@ def build_request_excel(rows, path):
     cols = [("item", "الصنف"), ("coverage_days", "أيام التغطية"), ("status", "الحالة"),
             ("alternative", "البديل المقترح"), ("active_ingredient", "المادة الفعالة"),
             ("strength", "التركيز"), ("form", "الشكل"), ("evidence", "المرجع/الدليل"),
-            ("confidence", "درجة الثقة"), ("note", "ملاحظة")]
+            ("confidence", "درجة الثقة"), ("note", "ملاحظة"),
+            ("cascade_warning", "تحذير رادار الاستنزاف")]
     wb = Workbook()
     ws = wb.active
     ws.title = "طلب البدائل"
