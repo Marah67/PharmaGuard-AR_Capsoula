@@ -132,11 +132,11 @@ def compute_coverage(
             "manufacturer": norm.get("manufacturer"),
         }
 
-        if qty_f is None:
-            item["needs_pharmacist"] = True
-            item["review_reason"] = "الكمية غير معروفة: أدخل كمية صحيحة."
-
-        if below or qty_f is None or norm.get("match_status") in ("unmatched", "review_required", "invalid"):
+        if (
+            below
+            or norm.get("match_status") in ("unmatched", "review_required", "invalid")
+            or (qty_f is None and norm.get("match_status") == "matched")
+        ):
             shortages.append(item)
 
     return shortages
