@@ -1,5 +1,3 @@
-"""Behavior tests for the alternative requirements shown in the supplied image."""
-
 import pandas as pd
 import pytest
 
@@ -176,3 +174,75 @@ def test_14_unconfirmed_or_ambiguous_name_requires_review(
 
     assert result["status"] == "review_required"
     assert result["candidates"] == []
+
+
+def test_cascade_radar_warns_when_candidate_would_drop_below_safety(tmp_path):
+    drug_database, registry = _load_sources(
+        tmp_path,
+        [
+            _drug_row("ORIGINAL AMLODIPINE"),
+            _drug_row("ALTERNATIVE AMLODIPINE"),
+        ],
+        [_registry_row()],
+    )
+    stock_rows = [{
+        "commercial_name": "ALTERNATIVE AMLODIPINE",
+        "ingredients": "AMLODIPINE",
+        "strength": "5 MG",
+        "dosage_form": "TABLET",
+        "quantity": "10",
+    }]
+
+    result = find_alternatives(
+        _shortage(
+            avg_daily_sales=1,
+            threshold_days=14,
+            quantity=0,
+        ),
+        drug_database,
+        registry,
+        stock_rows=stock_rows,
+    )
+
+    radar = result["candidates"][0]["cascade_shortage_radar"]
+    assert radar["status"] == "cascade_risk"
+    assert radar["required_units_for_safety"] == 14
+    assert radar["projected_candidate_quantity"] == 0
+    assert radar["warehouse_reorder_suggested"] is True
+    assert "طلب المستودع" in radar["warning"]
+
+
+def test_cascade_radar_is_safe_when_candidate_stays_above_safety(tmp_path):
+    drug_database, registry = _load_sources(
+        tmp_path,
+        [
+            _drug_row("ORIGINAL AMLODIPINE"),
+            _drug_row("ALTERNATIVE AMLODIPINE"),
+        ],
+        [_registry_row()],
+    )
+    stock_rows = [{
+        "commercial_name": "ALTERNATIVE AMLODIPINE",
+        "ingredients": "AMLODIPINE",
+        "strength": "5 MG",
+        "dosage_form": "TABLET",
+        "quantity": "30",
+    }]
+
+    result = find_alternatives(
+        _shortage(
+            avg_daily_sales=1,
+            threshold_days=14,
+            quantity=0,
+        ),
+        drug_database,
+        registry,
+        stock_rows=stock_rows,
+    )
+
+    radar = result["candidates"][0]["cascade_shortage_radar"]
+    assert radar["status"] == "safe"
+    assert radar["projected_candidate_quantity"] == 16
+    assert radar["projected_candidate_coverage_days"] == 16
+    assert radar["warehouse_reorder_suggested"] is False
+    assert radar["warning"] is None
