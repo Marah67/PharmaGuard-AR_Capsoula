@@ -1,4 +1,5 @@
 
+
 from __future__ import annotations
 
 import os
@@ -282,6 +283,9 @@ def _build_decision_rows(state: AgentState) -> list[dict]:
                 ),
                 "confidence": "",
                 "note": item.get("message") or "",
+                "cascade_warning": (
+                    first.get("cascade_shortage_radar", {}).get("warning") or ""
+                ),
             })
         return rows
 
@@ -312,6 +316,9 @@ def _build_decision_rows(state: AgentState) -> list[dict]:
             ),
             "confidence": s.get("confidence") or "",
             "note": item.get("message") or s.get("review_reason") or "",
+            "cascade_warning": (
+                first.get("cascade_shortage_radar", {}).get("warning") or ""
+            ),
         })
     return rows
 
