@@ -229,6 +229,61 @@ def _stock_status(
     return ("in_stock", quantity_total) if quantity_total > 0 else ("out_of_stock", 0)
 
 
+def _cascade_shortage_radar(
+    shortage: dict[str, Any],
+    stock_status: str,
+    stock_quantity: int | None,
+) -> dict[str, Any]:
+    """Estimate whether using a candidate would create another shortage."""
+    radar: dict[str, Any] = {
+        "status": "unknown",
+        "candidate_quantity": stock_quantity,
+        "required_units_for_safety": None,
+        "projected_candidate_quantity": None,
+        "projected_candidate_coverage_days": None,
+        "safety_threshold_days": None,
+        "warehouse_reorder_suggested": False,
+        "warning": None,
+    }
+
+    if stock_status != "in_stock" or stock_quantity is None:
+        return radar
+
+    try:
+        demand = float(shortage.get("avg_daily_sales"))
+        threshold = float(shortage.get("threshold_days"))
+        current_shortage_quantity = float(shortage.get("quantity") or 0)
+    except (TypeError, ValueError):
+        return radar
+
+    if demand <= 0 or threshold <= 0 or current_shortage_quantity < 0:
+        return radar
+
+    required = max(0.0, threshold * demand - current_shortage_quantity)
+    projected_quantity = max(0.0, float(stock_quantity) - required)
+    projected_days = projected_quantity / demand
+    cascade_risk = projected_days < threshold
+
+    radar.update({
+        "status": "cascade_risk" if cascade_risk else "safe",
+        "required_units_for_safety": round(required, 2),
+        "projected_candidate_quantity": round(projected_quantity, 2),
+        "projected_candidate_coverage_days": round(projected_days, 2),
+        "safety_threshold_days": round(threshold, 2),
+        "warehouse_reorder_suggested": cascade_risk,
+    })
+
+    if cascade_risk:
+        radar["warning"] = (
+            "تحذير رادار الاستنزاف المتسلسل: اعتماد هذا البديل سيخفض رصيده "
+            f"إلى {radar['projected_candidate_quantity']} وحدة، بتغطية متوقعة "
+            f"{radar['projected_candidate_coverage_days']} يوماً، دون حد الأمان "
+            f"البالغ {radar['safety_threshold_days']} يوماً. يُقترح إدراجه في طلب المستودع."
+        )
+
+    return radar
+
+
 def find_alternatives(
     shortage: dict[str, Any],
     drug_database: pd.DataFrame,
@@ -314,6 +369,9 @@ def find_alternatives(
             continue
 
         stock_status, quantity = _stock_status(row, stock_rows)
+        cascade_radar = _cascade_shortage_radar(
+            shortage, stock_status, quantity
+        )
 
         candidates.append({
             "commercial_name": brand,
@@ -324,6 +382,7 @@ def find_alternatives(
             "manufacturer": row.get("manufacturer", ""),
             "stock_status": stock_status,
             "stock_quantity": quantity,
+            "cascade_shortage_radar": cascade_radar,
             "evidence": [
                 {
                     "source": "egyptian_drugs_clean.csv",
