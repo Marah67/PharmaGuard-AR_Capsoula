@@ -15,7 +15,11 @@ APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 
 
 def _element(elements, label):
-    return next(element for element in elements if element.label.removesuffix(" ✓") == label)
+    return next(
+        element
+        for element in elements
+        if element.label.removesuffix(" ✓") == label
+    )
 
 
 def _submit_manual_entry(
@@ -277,7 +281,10 @@ def test_image_case_4_duplicate_is_updated_as_one_database_row(monkeypatch, tmp_
     assert len(db.get_manual_entries(path=db_path)) == 1
 
 
-def test_image_case_5_unknown_quantity_goes_to_review_without_alternatives(monkeypatch, tmp_path):
+def test_image_case_5_unknown_quantity_goes_to_review_without_alternatives(
+    monkeypatch,
+    tmp_path,
+):
     monkeypatch.setenv("PHARMA_DB", str(tmp_path / "case5.db"))
     at = AppTest.from_file(str(APP_PATH), default_timeout=90).run()
 
@@ -294,7 +301,10 @@ def test_image_case_5_unknown_quantity_goes_to_review_without_alternatives(monke
     # الكمية غير المعروفة تظهر للمراجعة فقط: ليست نقصاً ولا تأخذ بدائل.
     shortage = at.session_state["last_values"]["shortages"][0]
     assert shortage["below_threshold"] is False
-    assert all(x["candidates"] == [] for x in at.session_state["last_values"]["alternatives"])
+    assert all(
+        x["candidates"] == []
+        for x in at.session_state["last_values"]["alternatives"]
+    )
 
 
 def test_image_case_6_approved_entry_returns_after_reopen(monkeypatch, tmp_path):
