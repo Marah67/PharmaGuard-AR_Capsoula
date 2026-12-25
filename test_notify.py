@@ -76,8 +76,11 @@ def test_bad_chat_id_is_input_error(box):
 
 def test_message_and_excel(tmp_path):
     rows = [{"item": f"صنف {i}", "coverage_days": 1.5, "status": "no_alternative"} for i in range(400)]
+    rows[0]["cascade_warning"] = "تحذير رادار الاستنزاف"
     text = notify.build_message_ar(rows, "Dr X")
-    assert len(text) <= 4000 and "Dr X" in text and ("لا تتضمن أي توصية علاجية" in text or "Excel" in text)
+    assert len(text) <= 4000 and "Dr X" in text
+    assert "تحذير رادار الاستنزاف" in text
+    assert "لا تتضمن أي توصية علاجية" in text or "Excel" in text
     path = notify.build_request_excel(rows[:3], str(tmp_path / "o.xlsx"))
     import openpyxl
     ws = openpyxl.load_workbook(path).active
